@@ -2,7 +2,7 @@
 
 **Authors:** [Farnoosh Abbas Aghababazadeh](https://github.com/RibaA)
 
-**Contact:** [farnoosh.abbasaghababazadeh@uhn.ca](mailto:farnoosh.abbasaghababazadeh@uhn.ca)
+**Contact:** [bhklab.farnooshabbasaghababazadeh@gmail.com](mailto:bhklab.farnooshabbasaghababazadeh@gmail.com)
 
 **Description:** Shared documentation and reproducible workflows for clinical and molecular cohort curation, standardization, harmonization, and quality control in MAR-40.
 
@@ -73,16 +73,20 @@ pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1 --dry-run
 ## Repository layout
 
 ```text
-config/                  Workflow settings and registry template
-workflow/icb_hwang/      Clinical + RNA Snakemake example
-workflow/visualization/  Cohort visualization Snakemake workflow
-metadata/                Shareable project mapping and inventory files
-data/examples/           Synthetic or explicitly authorized examples
-data/rawdata/            Local source-data location (restricted inputs excluded)
-data/procdata/           Local processed-data location (restricted outputs excluded)
-docs/                    Documentation
-pixi.toml, pixi.lock     Reproducible workflow environment
-ruff.toml               Python linting/formatting configuration
+mar40-data-harmonization/
+├── config/                     # Workflow settings and registry template
+├── workflow/
+│   ├── icb_hwang/              # Clinical + RNA Snakemake example
+│   └── visualization/          # Cohort visualization Snakemake workflow
+├── metadata/                   # Approved mapping and inventory files
+├── data/
+│   ├── examples/               # Synthetic or authorized examples
+│   ├── rawdata/                # Local source data (restricted data excluded from Git)
+│   └── procdata/               # Local processed data (restricted data excluded from Git)
+├── docs/                       # Documentation and usage guides
+├── pixi.toml                   # Workflow environment and tasks
+├── pixi.lock                   # Locked dependencies
+└── ruff.toml                   # Python linting and formatting settings
 ```
 
 ## Data protection and reproducibility
