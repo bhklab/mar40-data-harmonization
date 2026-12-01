@@ -2,7 +2,7 @@
 
 **Authors:** [Farnoosh Abbas Aghababazadeh](https://github.com/RibaA)
 
-**Contact:** [bhklab.farnooshabbasaghababazadeh@gmail.com](mailto:bhklab.farnooshabbasaghababazadeh@gmail.com)
+**Contact:** [farnoosh.abbasaghababazadeh@uhn.ca](mailto:farnoosh.abbasaghababazadeh@uhn.ca)
 
 **Description:** Shared documentation and reproducible workflows for clinical and molecular cohort curation, standardization, harmonization, and quality control in MAR-40.
 
@@ -29,6 +29,7 @@ MAR-40 brings together immuno-oncology cohorts from UHN, UCL, and McGill. This r
 | Clinical/molecular standards, data dictionary, SOP and QC guidance | Documented; broader cohort-level validation ongoing |
 | Hwang clinical + RNA example (`workflow/icb_hwang/`) | Implemented and tested locally |
 | Cohort visualization (`workflow/visualization/`) | Implemented with a synthetic example |
+| Generalized multi-cohort molecular processing and cross-site analyses | In development; not demonstrated end to end here |
 
 ## Quick start
 
