@@ -168,7 +168,9 @@ Established gene, drug, and tumor annotation resources should be used consistent
 
 ### 6.5 Molecular harmonization and reference implementations
 
-For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see [Molecular Data Standardization](molecular_data_standardization.md). **Snakemake currently supports a locally tested Hwang clinical/RNA example and a cohort-visualization workflow.** The BHK Lab [AnnotationGx](https://github.com/bhklab/AnnotationGx) and [ICB_Common](https://github.com/BHKLAB-DataProcessing/ICB_Common) repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.
+For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see [Molecular Data Standardization](molecular_data_standardization.md). **Snakemake currently supports a locally tested Hwang clinical/RNA example and a cohort-visualization workflow.** 
+
+The [AnnotationGx](https://github.com/bhklab/AnnotationGx) and [ICB_Common](https://github.com/BHKLAB-DataProcessing/ICB_Common) repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.
 
 ## 7. Build harmonized objects and link clinical/molecular data
 
@@ -210,8 +212,6 @@ Assign a documented local QC disposition to each cohort or processing run:
 Record the QC disposition, reviewer, review date, outstanding issues, and any restrictions in the cohort QC summary. A **Pass** indicates completion of the specified curation checks, not automatic suitability for every downstream analysis or permission to transfer data.
 
 The [Snakemake cohort visualization workflow](visualization_workflow.md) provides **descriptive QC support**, including cohort summaries, variable-availability and missingness reports, and selected conflict flags. Its plots and tables do **not** replace source-level validation, scientific review, or endpoint-specific analysis-readiness checks. In particular, a nonmissing survival time **or** event field does not establish a valid time–event pair.
-
-## 9. Local outputs and reproducibility
 
 ## 9. Local outputs and reproducibility
 
