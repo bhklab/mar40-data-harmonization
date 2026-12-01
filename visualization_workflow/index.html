@@ -153,7 +153,7 @@ logs/visualization/&lt;dataset&gt;.log         # Local execution log
   example:
     input: data/examples/MAR40_synthetic_sample_level.csv
 </code></pre>
-<p>For a new approved dataset, add another entry under <code>datasets:</code>. Set its input path to a <strong>site-local, approved location</strong>; do not commit private paths or datasets. The execution rule determines the R executable. If it supports an <code>rscript</code> setting, configure that value for your local installation; otherwise ensure <code>Rscript</code> is available in the execution environment.</p>
+<p>For a new approved dataset, add another entry under <code>datasets:</code>. Set its input path to a site-local, approved location; do not commit private paths or datasets. The execution rule determines the R executable. If it supports an <code>rscript</code> setting, configure that value for your local installation; otherwise ensure <code>Rscript</code> is available in the execution environment.</p>
 <h2 id="run-the-workflow">Run the workflow</h2>
 <p>From the repository root in Git Bash:</p>
 <pre><code class="language-bash"># Preview the jobs
@@ -202,7 +202,7 @@ pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1 --prin
 </table>
 <p>The workflow also produces cohort summaries, missingness/availability tables, selected conflict and assay-label reports, supporting figure counts, observed follow-up summaries, and <code>run_manifest.txt</code>. The authoritative output list is defined in <code>workflow/visualization/rules.smk</code>.</p>
 <h2 id="validation-and-limitations">Validation and limitations</h2>
-<p>The workflow has passed a Snakemake dry-run using the synthetic input. A later invocation reported that existing outputs were up to date. <strong>This does not demonstrate a fresh R execution after the workflow was reorganized</strong>, or full scientific validation of clinical measures.</p>
+<p>The workflow has passed a Snakemake dry-run using the synthetic input. A later invocation reported that existing outputs were up to date. This does not demonstrate a fresh R execution after the workflow was reorganized, or full scientific validation of clinical measures.</p>
 <p>Before using a new dataset or changing the workflow:</p>
 <ol>
 <li>Check the three required identifiers and standardized variable meanings.</li>
