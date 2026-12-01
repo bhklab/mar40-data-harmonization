@@ -110,8 +110,6 @@
         </ul>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#9-local-outputs-and-reproducibility">9. Local outputs and reproducibility</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#9-local-outputs-and-reproducibility_1">9. Local outputs and reproducibility</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#suggested-submission-review-checklist">Suggested submission review checklist</a>
     </li>
@@ -393,7 +391,8 @@
 <p>Record the annotation release, reference genome, gene identifier format, and processing method for each dataset. Any conversion between annotation versions, gene identifiers, or genome builds must be explicitly documented and traceable, including the mapping strategy and any unmapped or duplicated features.</p>
 <p>Established gene, drug, and tumor annotation resources should be used consistently, with the corresponding resource versions recorded.</p>
 <h3 id="65-molecular-harmonization-and-reference-implementations">6.5 Molecular harmonization and reference implementations</h3>
-<p>For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see <a href="../molecular_data_standardization/">Molecular Data Standardization</a>. <strong>Snakemake currently supports a locally tested Hwang clinical/RNA example and a cohort-visualization workflow.</strong> The BHK Lab <a href="https://github.com/bhklab/AnnotationGx">AnnotationGx</a> and <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common">ICB_Common</a> repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.</p>
+<p>For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see <a href="../molecular_data_standardization/">Molecular Data Standardization</a>. <strong>Snakemake currently supports a locally tested Hwang clinical/RNA example and a cohort-visualization workflow.</strong> </p>
+<p>The <a href="https://github.com/bhklab/AnnotationGx">AnnotationGx</a> and <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common">ICB_Common</a> repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.</p>
 <h2 id="7-build-harmonized-objects-and-link-clinicalmolecular-data">7. Build harmonized objects and link clinical/molecular data</h2>
 <p>For R/Bioconductor workflows, supported integration objects include:</p>
 <ul>
@@ -444,7 +443,6 @@
 <p>Record the QC disposition, reviewer, review date, outstanding issues, and any restrictions in the cohort QC summary. A <strong>Pass</strong> indicates completion of the specified curation checks, not automatic suitability for every downstream analysis or permission to transfer data.</p>
 <p>The <a href="../visualization_workflow/">Snakemake cohort visualization workflow</a> provides <strong>descriptive QC support</strong>, including cohort summaries, variable-availability and missingness reports, and selected conflict flags. Its plots and tables do <strong>not</strong> replace source-level validation, scientific review, or endpoint-specific analysis-readiness checks. In particular, a nonmissing survival time <strong>or</strong> event field does not establish a valid time–event pair.</p>
 <h2 id="9-local-outputs-and-reproducibility">9. Local outputs and reproducibility</h2>
-<h2 id="9-local-outputs-and-reproducibility_1">9. Local outputs and reproducibility</h2>
 <p>Each participating centre retains its harmonized clinical and molecular data, QC results, and processing records within its approved computing environment. No data or site-specific outputs are shared between centres. Only version-controlled pipelines, documentation, generic configurations, and synthetic examples are shared to support reproducible distributed analyses.</p>
 <p>Each workflow should document input sources and versions, data transformations, QC results, software dependencies, configuration settings, Git commit, execution details, and any unresolved issues. Molecular data objects (e.g., <strong>MultiAssayExperiment</strong>) are generated and retained locally when applicable.</p>
 <p>The <a href="../visualization_workflow/">MAR-40 Snakemake visualization workflow</a> generates descriptive figures, cohort summaries, and QC-support reports from harmonized metadata. These outputs support data review but do not replace source-level validation or scientific QC.</p>
