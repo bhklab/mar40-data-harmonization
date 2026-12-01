@@ -29,7 +29,6 @@ MAR-40 brings together immuno-oncology cohorts from UHN, UCL, and McGill. This r
 | Clinical/molecular standards, data dictionary, SOP and QC guidance | Documented; broader cohort-level validation ongoing |
 | Hwang clinical + RNA example (`workflow/icb_hwang/`) | Implemented and tested locally |
 | Cohort visualization (`workflow/visualization/`) | Implemented with a synthetic example |
-| Generalized multi-cohort molecular processing and cross-site analyses | In development; not demonstrated end to end here |
 
 ## Quick start
 
