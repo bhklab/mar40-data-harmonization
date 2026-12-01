@@ -72,19 +72,17 @@
     <ul class="current">
     <li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#repository-structure">Repository structure</a>
+    <li class="toctree-l2"><a class="reference internal" href="#files-and-directories">Files and directories</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#input-requirements">Input requirements</a>
+    <li class="toctree-l2"><a class="reference internal" href="#input-and-configuration">Input and configuration</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#configuration">Configuration</a>
+    <li class="toctree-l2"><a class="reference internal" href="#run-the-workflow">Run the workflow</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#run-from-the-repository-root">Run from the repository root</a>
+    <li class="toctree-l2"><a class="reference internal" href="#expected-outputs">Expected outputs</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#generated-outputs">Generated outputs</a>
+    <li class="toctree-l2"><a class="reference internal" href="#validation-and-limitations">Validation and limitations</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#validation-and-checks">Validation and checks</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#data-access-and-sharing">Data access and sharing</a>
+    <li class="toctree-l2"><a class="reference internal" href="#local-data-and-shared-workflows">Local data and shared workflows</a>
     </li>
     </ul>
                   </li>
@@ -122,83 +120,62 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="mar-40-cohort-visualization-with-snakemake">MAR-40 Cohort Visualization with Snakemake</h1>
-<p><strong>Status:</strong> Implemented and validated with a successful Snakemake dry-run. In the latest execution check, the existing visualization outputs were present and up to date; the R script was not rerun.</p>
+<p><strong>Version:</strong> 1.0<br />
+<strong>Scope:</strong> Descriptive visualization and summary reports from harmonized MAR-40 sample-level clinical metadata.  </p>
 <h2 id="overview">Overview</h2>
-<p>This workflow generates descriptive figures and summary reports from <strong>already harmonized, sample-level clinical metadata</strong>. It uses R for visualization, Snakemake for workflow orchestration, and Pixi to launch Snakemake. It runs independently of the ICB_Hwang clinical + RNA harmonization workflow.</p>
-<p>The workflow does <strong>not</strong> harmonize source data, establish data-access permissions, or confirm that clinical endpoints such as overall survival (OS) and progression-free survival (PFS) are analysis-ready.</p>
-<h2 id="repository-structure">Repository structure</h2>
+<p>This workflow uses <strong>Snakemake</strong>, <strong>R</strong>, and <strong>Pixi</strong> to generate cohort summaries and figures from <strong>already harmonized</strong> sample-level clinical metadata. It is independent of the <a href="../icb_hwang_example/">ICB_Hwang clinical + RNA example</a>.</p>
+<p>It does not standardize source clinical data or RNA/DNA assays, and its descriptive reports do not establish clinical endpoint validity or analysis readiness.</p>
+<h2 id="files-and-directories">Files and directories</h2>
 <pre><code class="language-text">config/
-└── visualization.yaml
-
+└── visualization.yaml                  # Dataset configuration
 workflow/
 └── visualization/
-    ├── Snakefile
-    ├── rules.smk
-    └── clinical_visualization.R
-
+    ├── Snakefile                       # Entry point
+    ├── rules.smk                       # Workflow rules and expected outputs
+    └── clinical_visualization.R        # R visualization script
 data/
 └── examples/
-    └── MAR40_synthetic_sample_level.csv
-
-results/
-└── visualization/
-    └── &lt;dataset&gt;/
-
-logs/
-└── visualization/
-    └── &lt;dataset&gt;.log
+    └── MAR40_synthetic_sample_level.csv # Test input
+results/visualization/&lt;dataset&gt;/        # Locally generated outputs
+logs/visualization/&lt;dataset&gt;.log         # Local execution log
 </code></pre>
-<p>The <code>results/</code> and <code>logs/</code> directories contain generated outputs and should not be committed to the public repository unless explicitly approved.</p>
-<h2 id="input-requirements">Input requirements</h2>
-<p>The input is a <strong>comma-delimited CSV</strong> with one row per sample and the required identifiers:</p>
+<p>The <code>results/</code> and <code>logs/</code> paths are generated locally; they are not required to exist in a fresh repository checkout.</p>
+<h2 id="input-and-configuration">Input and configuration</h2>
+<p>The input is a comma-delimited <strong>sample-level CSV</strong> with three required columns:</p>
 <ul>
 <li><code>cohort</code></li>
 <li><code>patientid</code></li>
 <li><code>sampleid</code></li>
 </ul>
-<p>Additional variables may include cancer type, treatment, sex, age, stage, response, RECIST category, sampling timepoint, OS, PFS, and molecular data availability. Missing values are permitted, including variables unavailable for an entire cohort.</p>
-<p>Use the <a href="../data_dictionary/">MAR-40 Data Dictionary</a> for standardized definitions and accepted values. In particular, distinguish <strong>missing values</strong> from negative observations and distinguish patient-, sample-, treatment-, and timepoint-level information.</p>
-<p><strong>Test input:</strong> <code>data/examples/MAR40_synthetic_sample_level.csv</code>. This synthetic dataset enables workflow testing without exposing restricted patient-level records.</p>
-<h2 id="configuration">Configuration</h2>
-<p>Dataset inputs are defined in <code>config/visualization.yaml</code>. For example:</p>
+<p>Other clinical variables (such as cancer type, treatment, RECIST, response, OS/PFS, sampling timing and assay availability) are optional and may be missing. Follow the <a href="../data_dictionary/">Data Dictionary</a> for their definitions. A missing value must not be interpreted as <code>No</code> or <code>0</code>.</p>
+<p>Configure a dataset in <code>config/visualization.yaml</code>:</p>
 <pre><code class="language-yaml">datasets:
   example:
     input: data/examples/MAR40_synthetic_sample_level.csv
 </code></pre>
-<p>To process another approved, harmonized dataset, add a named dataset under <code>datasets:</code> with its input CSV path. Each dataset has a separate output directory and log file.</p>
-<p>If the visualization rule is configured to use a specific R installation, also set the top-level <code>rscript</code> value in <code>config/visualization.yaml</code> and ensure <code>workflow/visualization/rules.smk</code> reads it. On the tested Windows workstation, R 4.5.2 was available at:</p>
-<pre><code class="language-yaml">rscript: &quot;C:/Program Files/R/R-4.5.2/bin/x64/Rscript.exe&quot;
-</code></pre>
-<p>This setting is optional <strong>only if</strong> the rule uses the corresponding <code>config.get("rscript", "Rscript")</code> parameter. Otherwise, the rule invokes <code>Rscript</code> from the execution environment. Verify the actual rule before relying on this configuration.</p>
-<h2 id="run-from-the-repository-root">Run from the repository root</h2>
-<p>In Git Bash:</p>
-<pre><code class="language-bash"># Preview the workflow without running R
-pixi run snakemake \
-  --snakefile workflow/visualization/Snakefile \
-  --cores 1 \
-  --dry-run
+<p>For a new approved dataset, add another entry under <code>datasets:</code>. Set its input path to a <strong>site-local, approved location</strong>; do not commit private paths or datasets. The execution rule determines the R executable. If it supports an <code>rscript</code> setting, configure that value for your local installation; otherwise ensure <code>Rscript</code> is available in the execution environment.</p>
+<h2 id="run-the-workflow">Run the workflow</h2>
+<p>From the repository root in Git Bash:</p>
+<pre><code class="language-bash"># Preview the jobs
+pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1 --dry-run
 
-# Execute the workflow
-pixi run snakemake \
-  --snakefile workflow/visualization/Snakefile \
-  --cores 1 \
-  --printshellcmds
+# Run the workflow
+pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1 --printshellcmds
 </code></pre>
-<p>The R script receives two positional arguments: the <strong>input CSV path</strong> and the <strong>output directory</strong>. The workflow uses the existing <code>workflow/visualization/clinical_visualization.R</code>; it does not replace or modify that script.</p>
-<p>Before an actual run, confirm the required R packages are installed in the R environment used by the Snakemake rule. The visualization script may require packages such as <code>ggplot2</code>, <code>dplyr</code>, <code>tidyr</code>, and <code>ComplexHeatmap</code>.</p>
-<h2 id="generated-outputs">Generated outputs</h2>
-<p>For a dataset named <code>example</code>, generated files are written to <code>results/visualization/example/</code> and the execution log to <code>logs/visualization/example.log</code>.</p>
-<p>The workflow declares the following figure outputs:</p>
+<p>Pixi provides the declared Snakemake environment. The selected R installation must also have the packages used by <code>clinical_visualization.R</code> (including, as applicable, <code>ggplot2</code>, <code>dplyr</code>, <code>tidyr</code>, and <code>ComplexHeatmap</code>). The R script receives the input CSV path and output directory from the Snakemake rule.</p>
+<p>If Snakemake reports <strong>“Nothing to be done”</strong>, the declared outputs are already up to date; the R script was not executed again.</p>
+<h2 id="expected-outputs">Expected outputs</h2>
+<p>For the configured dataset <code>example</code>, files are written under <code>results/visualization/example/</code>, with a log at <code>logs/visualization/example.log</code>.</p>
 <table>
 <thead>
 <tr>
 <th>Figure</th>
-<th>File</th>
+<th>Filename</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>Cancer type distribution</td>
+<td>Cancer distribution</td>
 <td><code>01_cancer_donut.png</code></td>
 </tr>
 <tr>
@@ -207,7 +184,7 @@ pixi run snakemake \
 </tr>
 <tr>
 <td>Clinical variable availability</td>
-<td><code>03_clinical_availability_heatmap.png</code>, <code>.pdf</code></td>
+<td><code>03_clinical_availability_heatmap.png</code> and <code>.pdf</code></td>
 </tr>
 <tr>
 <td>Sex by cohort</td>
@@ -223,29 +200,20 @@ pixi run snakemake \
 </tr>
 </tbody>
 </table>
-<p>Additional reports include cohort-level summaries, clinical variable availability and missingness, patient-level conflicts, assay-source labels, observed follow-up summaries, counts underlying figures, and <code>run_manifest.txt</code>. The full expected output list is defined in <code>workflow/visualization/rules.smk</code>.</p>
-<p>These outputs support <strong>descriptive cohort review</strong>; they are not a substitute for source-data QC, endpoint validation, or scientific approval.</p>
-<h2 id="validation-and-checks">Validation and checks</h2>
-<p>The reorganized workflow successfully completed a Snakemake dry-run using:</p>
-<ul>
-<li><strong>Entry point:</strong> <code>workflow/visualization/Snakefile</code></li>
-<li><strong>Rule file:</strong> <code>workflow/visualization/rules.smk</code></li>
-<li><strong>R script:</strong> <code>workflow/visualization/clinical_visualization.R</code></li>
-<li><strong>Example input:</strong> <code>data/examples/MAR40_synthetic_sample_level.csv</code></li>
-</ul>
-<p>The subsequent execution command reported <strong>“Nothing to be done (all requested files are present and up to date).”</strong> This confirms Snakemake recognized the existing outputs, but does not constitute a fresh R execution after the directory reorganization.</p>
-<p>Before using a new dataset or changing the R script:</p>
+<p>The workflow also produces cohort summaries, missingness/availability tables, selected conflict and assay-label reports, supporting figure counts, observed follow-up summaries, and <code>run_manifest.txt</code>. The authoritative output list is defined in <code>workflow/visualization/rules.smk</code>.</p>
+<h2 id="validation-and-limitations">Validation and limitations</h2>
+<p>The workflow has passed a Snakemake dry-run using the synthetic input. A later invocation reported that existing outputs were up to date. <strong>This does not demonstrate a fresh R execution after the workflow was reorganized</strong>, or full scientific validation of clinical measures.</p>
+<p>Before using a new dataset or changing the workflow:</p>
 <ol>
-<li>Confirm the input CSV contains <code>cohort</code>, <code>patientid</code>, and <code>sampleid</code>, and follows the MAR-40 data dictionary.</li>
-<li>Confirm the selected R executable and required packages are available.</li>
-<li>Confirm the output filenames produced by <code>clinical_visualization.R</code> agree with <code>FIGURE_FILES</code> and <code>REPORT_FILES</code> in <code>rules.smk</code>.</li>
-<li>Review generated summaries, missingness, and conflict reports for interpretation and potential curation issues.</li>
-<li>Confirm permissions before sharing any real-data-derived figures, reports, or tables.</li>
+<li>Check the three required identifiers and standardized variable meanings.</li>
+<li>Confirm input paths, the R executable, and required packages.</li>
+<li>Verify that the R script's output files match the outputs declared in <code>rules.smk</code>.</li>
+<li>Review summary counts, missingness, flagged conflicts, and execution logs.</li>
+<li>Record the input version, configuration, Git commit, environment, and local output location.</li>
 </ol>
-<p>Snakemake tracks dependencies and may rerun a dataset when its input file or R script changes. It does not automatically transfer or merge data between institutions.</p>
-<h2 id="data-access-and-sharing">Data access and sharing</h2>
-<p>Restricted clinical datasets must remain in approved institutional storage. Synthetic or otherwise explicitly authorized examples may be shared through the repository. Publication of derived plots or summary tables is also subject to applicable data-use permissions and institutional review.</p>
-<p>For upstream curation and standardization procedures, see the <a href="../data_curation_SOP/">Data Curation SOP</a>, <a href="../data_dictionary/">Data Dictionary</a>, and <a href="../quality_control/">Quality Control Guide</a>.</p>
+<p>For source-level data checks and harmonization rules, see the <a href="../data_curation_SOP/">Data Curation SOP</a> and <a href="../quality_control/">Quality Control Guide</a>.</p>
+<h2 id="local-data-and-shared-workflows">Local data and shared workflows</h2>
+<p>All clinical and molecular datasets, as well as data-derived figures, reports, and other site-specific outputs, <strong>remain within each participating centre's approved environment</strong>. No datasets or site-specific outputs are transferred between centres. Only the reproducible pipeline, documentation, generic configurations, and synthetic testing examples are shared.</p>
               
             </div>
           </div><footer>
