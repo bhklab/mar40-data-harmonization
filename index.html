@@ -42,21 +42,17 @@
               <ul class="current">
                 <li class="toctree-l1 current"><a class="reference internal current" href="#">Home</a>
     <ul class="current">
+    <li class="toctree-l2"><a class="reference internal" href="#whats-available">What's available</a>
+    </li>
+    <li class="toctree-l2"><a class="reference internal" href="#quick-start">Quick start</a>
+    </li>
     <li class="toctree-l2"><a class="reference internal" href="#documentation">Documentation</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#getting-started">Getting started</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#example-clinical-and-rna-cohort">Example: clinical and RNA cohort</a>
+    <li class="toctree-l2"><a class="reference internal" href="#repository-layout">Repository layout</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#example-cohort-characterization">Example: cohort characterization</a>
+    <li class="toctree-l2"><a class="reference internal" href="#data-protection-and-reproducibility">Data protection and reproducibility</a>
     </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#repository-structure">Repository structure</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#reference-implementations">Reference implementations</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#data-governance-and-contributions">Data governance and contributions</a>
+    <li class="toctree-l2"><a class="reference internal" href="#related-tools">Related tools</a>
     </li>
     </ul>
                 </li>
@@ -121,95 +117,130 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="mar-40-data-harmonization-and-standardization">MAR-40 Data Harmonization and Standardization</h1>
-<p><strong>Scope:</strong> Clinical and molecular cohort curation, data standardization, QC, and reproducible preprocessing for MAR-40.</p>
-<p>MAR-40 integrates heterogeneous immuno-oncology cohorts from University Health Network (UHN), University College London (UCL), and McGill University. This repository provides shared standards, documentation, and local <strong>Snakemake</strong> workflows for preparing standardized datasets. </p>
-<p>The framework promotes <strong>FAIR</strong> (Findable, Accessible, Interoperable, Reusable) practices while keeping restricted patient-level data in approved environments.</p>
-<h2 id="documentation">Documentation</h2>
+<p><strong>Authors:</strong> <a href="https://github.com/RibaA">Farnoosh Abbas Aghababazadeh</a>
+<strong>Contact:</strong> <a href="mailto:farnoosh.abbasaghababazadeh@uhn.ca">farnoosh.abbasaghababazadeh@uhn.ca</a></p>
+<p><strong>Description:</strong> Shared documentation and reproducible workflows for clinical and molecular cohort curation, standardization, harmonization, and quality control in MAR-40.</p>
+<hr />
+<p><a href="https://github.com/prefix-dev/pixi"><img alt="Pixi" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/prefix-dev/pixi/main/assets/badge/v0.json&amp;style=flat-square" /></a>
+<a href="https://github.com/astral-sh/ruff"><img alt="Ruff" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json&amp;style=flat-square" /></a>
+<a href="https://github.com/squidfunk/mkdocs-material"><img alt="Built with Material for MkDocs" src="https://img.shields.io/badge/mkdocs--material-gray?logo=materialformkdocs&amp;style=flat-square" /></a></p>
+<p><img alt="GitHub last commit" src="https://img.shields.io/github/last-commit/bhklab/mar40-data-harmonization?style=flat-square" />
+<img alt="GitHub issues" src="https://img.shields.io/github/issues/bhklab/mar40-data-harmonization?style=flat-square" />
+<img alt="GitHub pull requests" src="https://img.shields.io/github/issues-pr/bhklab/mar40-data-harmonization?style=flat-square" />
+<img alt="GitHub contributors" src="https://img.shields.io/github/contributors/bhklab/mar40-data-harmonization?style=flat-square" />
+<img alt="GitHub release" src="https://img.shields.io/github/v/release/bhklab/mar40-data-harmonization?style=flat-square" /></p>
+<hr />
+<p>MAR-40 brings together immuno-oncology cohorts from UHN, UCL, and McGill. This repository provides data standards, quality-control guidance, and local <strong>Snakemake</strong> workflows. <strong>Pixi</strong> manages the Python/workflow environment. Restricted patient-level data stay in approved institutional environments.</p>
+<h2 id="whats-available">What's available</h2>
 <table>
 <thead>
 <tr>
-<th>Guide</th>
-<th>Scope</th>
+<th>Component</th>
+<th>Status</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td><a href="data_curation_SOP/">Data Curation and Harmonization SOP</a></td>
-<td>Overall procedure, governance, processing and QC</td>
+<td>Clinical/molecular standards, data dictionary, SOP and QC guidance</td>
+<td>Documented; broader cohort-level validation ongoing</td>
 </tr>
 <tr>
-<td><a href="clinical_metadata_standardization/">Clinical Metadata Standardization</a></td>
-<td>mCODE/ICGC-ARGO-informed mappings, outcomes and provenance</td>
+<td>Hwang clinical + RNA example (<code>workflow/icb_hwang/</code>)</td>
+<td>Implemented and tested locally</td>
 </tr>
 <tr>
-<td><a href="molecular_data_standardization/">Molecular Data Standardization</a></td>
-<td>RNA and DNA data processing, identifiers, gene annotations and QC</td>
+<td>Cohort visualization (<code>workflow/visualization/</code>)</td>
+<td>Implemented with a synthetic example</td>
 </tr>
 <tr>
-<td><a href="data_dictionary/">Data Dictionary</a></td>
-<td>Target fields, source-to-target mappings and conventions</td>
-</tr>
-<tr>
-<td><a href="data_sources/">Data Sources</a></td>
-<td>Cohort provenance and access</td>
-</tr>
-<tr>
-<td><a href="quality_control/">Quality Control</a></td>
-<td>Curation and release checks</td>
-</tr>
-<tr>
-<td><a href="usage/">Usage Guide</a></td>
-<td>Local setup and execution</td>
-</tr>
-<tr>
-<td><a href="visualization_workflow/">Clinical Visualization</a></td>
-<td>Cohort plots and reports</td>
-</tr>
-<tr>
-<td><a href="icb_hwang_example/">ICB_Hwang Example</a></td>
-<td>Clinical/RNA harmonization example</td>
-</tr>
-<tr>
-<td><a href="devnotes/">Development Notes</a></td>
-<td>Technical notes and decisions</td>
+<td>Generalized multi-cohort molecular processing and cross-site analyses</td>
+<td>In development; not demonstrated end to end here</td>
 </tr>
 </tbody>
 </table>
-<h2 id="getting-started">Getting started</h2>
-<p><a href="https://pixi.sh/latest/">Pixi</a> supplies the workflow environment. The Hwang example additionally uses a separately installed R/Bioconductor environment (tested with R 4.5.2); Pixi is not assumed to install those dependencies automatically.</p>
+<h2 id="quick-start">Quick start</h2>
+<p>Install <a href="https://pixi.sh/latest/">Pixi</a> and Git. From a terminal:</p>
 <pre><code class="language-bash">git clone https://github.com/bhklab/mar40-data-harmonization.git
 cd mar40-data-harmonization
 pixi install
 pixi run snakemake --version
 </code></pre>
-<h3 id="example-clinical-and-rna-cohort">Example: clinical and RNA cohort</h3>
-<pre><code class="language-bash">pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1
-</code></pre>
-<p>The Hwang (GSE136961) example has been run locally (21 matched clinical/RNA records; 381 annotated genes in the output MAE). Automated QC and broader cohort validation remain ongoing. See the <a href="icb_hwang_example/">Hwang example guide</a>.</p>
-<h3 id="example-cohort-characterization">Example: cohort characterization</h3>
-<pre><code class="language-bash">pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1 --dry-run
+<p>Preview a workflow before running it:</p>
+<pre><code class="language-bash"># Synthetic cohort visualization
+pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1 --dry-run
 pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1
+
+# Hwang clinical + RNA example (see prerequisites and inputs in its guide)
+pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1 --dry-run
 </code></pre>
-<p>The visualization workflow supports standardized cohort summary outputs and a synthetic example. See the <a href="visualization_workflow/">visualization guide</a>.</p>
-<h2 id="repository-structure">Repository structure</h2>
-<pre><code class="language-text">config/                         # Workflow configuration
-workflow/icb_hwang/             # Snakemake example, clinical + RNA
-workflow/visualization/         # Snakemake characterization workflow
-docs/                           # Documentation and SOP
-data/examples/                  # Synthetic/authorized local examples
-data/rawdata/                   # Approved local source-data conventions
-data/procdata/                  # Approved local processed-data conventions
-metadata/                       # Project metadata
-pixi.toml, pixi.lock           # Workflow environment
+<p><strong>R prerequisite:</strong> The Hwang example needs a separately installed R/Bioconductor environment (locally tested with R 4.5.2). <code>pixi install</code> does not install these R packages. Check the <a href="icb_hwang_example/">Hwang guide</a> before running the full example.</p>
+<h2 id="documentation">Documentation</h2>
+<table>
+<thead>
+<tr>
+<th>Guide</th>
+<th>What you'll find</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><a href="usage/">Usage Guide</a></td>
+<td>Setup, run commands, input/output checks and troubleshooting</td>
+</tr>
+<tr>
+<td><a href="data_curation_SOP/">Data Curation SOP</a></td>
+<td>Curation process and responsibilities</td>
+</tr>
+<tr>
+<td><a href="clinical_metadata_standardization/">Clinical Metadata Standardization</a></td>
+<td>Clinical field mapping and outcome conventions</td>
+</tr>
+<tr>
+<td><a href="molecular_data_standardization/">Molecular Data Standardization</a></td>
+<td>RNA/DNA data and feature annotation conventions</td>
+</tr>
+<tr>
+<td><a href="data_dictionary/">Data Dictionary</a></td>
+<td>Standardized fields and definitions</td>
+</tr>
+<tr>
+<td><a href="data_sources/">Data Sources</a></td>
+<td>Cohort provenance and access conditions</td>
+</tr>
+<tr>
+<td><a href="quality_control/">Quality Control</a></td>
+<td>QC checks and review criteria</td>
+</tr>
+<tr>
+<td><a href="icb_hwang_example/">Hwang Example</a></td>
+<td>Clinical/RNA workflow details</td>
+</tr>
+<tr>
+<td><a href="visualization_workflow/">Visualization Workflow</a></td>
+<td>Synthetic input and cohort figure outputs</td>
+</tr>
+<tr>
+<td><a href="devnotes/">Development Notes</a></td>
+<td>Technical decisions and remaining work</td>
+</tr>
+</tbody>
+</table>
+<h2 id="repository-layout">Repository layout</h2>
+<pre><code class="language-text">config/                  Workflow settings and registry template
+workflow/icb_hwang/      Clinical + RNA Snakemake example
+workflow/visualization/  Cohort visualization Snakemake workflow
+metadata/                Shareable project mapping and inventory files
+data/examples/           Synthetic or explicitly authorized examples
+data/rawdata/            Local source-data location (restricted inputs excluded)
+data/procdata/           Local processed-data location (restricted outputs excluded)
+docs/                    Documentation
+pixi.toml, pixi.lock     Reproducible workflow environment
+ruff.toml               Python linting/formatting configuration
 </code></pre>
-<h2 id="reference-implementations">Reference implementations</h2>
-<ul>
-<li><a href="https://github.com/bhklab/AnnotationGx">BHK Lab AnnotationGx</a>: an annotation resource/package to evaluate for reproducible feature-annotation steps. Verify functions, species, database releases and identifier mapping before adoption.</li>
-<li><a href="https://github.com/BHKLAB-DataProcessing/ICB_Common">BHKLAB-DataProcessing ICB_Common</a>: shared ICB cohort-processing scripts and conventions used as a reference for cohort workflows. Pin the exact commit/version of any imported code.</li>
-</ul>
-<p>See the <a href="molecular_data_standardization/">molecular standardization guide</a> for details. These references do <strong>not</strong> imply that all functions or QC rules have already been implemented in MAR-40.</p>
-<h2 id="data-governance-and-contributions">Data governance and contributions</h2>
-<p>Keep private/controlled patient-level data, credentials and restricted outputs out of this public repository. Use approved institutional storage and share only authorized code, metadata, synthetic examples or results. Document mappings, dependency versions, QC outcomes and scientific decisions in pull requests and approved project records.</p>
+<h2 id="data-protection-and-reproducibility">Data protection and reproducibility</h2>
+<p>Do not commit controlled/private patient-level data, identifiers, credentials or restricted outputs. Keep only approved metadata, code and synthetic/authorized examples in this repository. Preserve source versions, mappings, QC decisions and software versions for reproducible runs. The <a href="usage/">Usage Guide</a> explains how to reproduce the available examples.</p>
+<h2 id="related-tools">Related tools</h2>
+<p><a href="https://github.com/bhklab/AnnotationGx">AnnotationGx</a> and <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common">ICB_Common</a> are references for feature annotation and cohort-processing conventions; their presence here does not mean their functionality has been fully integrated.</p>
               
             </div>
           </div><footer>
@@ -262,5 +293,5 @@ pixi.toml, pixi.lock           # Workflow environment
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-11-27 21:30:48.992948+00:00
+Build Date UTC : 2026-12-01 17:25:25.408507+00:00
 -->
