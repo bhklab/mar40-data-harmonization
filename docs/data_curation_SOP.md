@@ -7,7 +7,7 @@
 
 Establish a transparent, reproducible procedure for acquiring, curating, harmonizing, validating, and documenting clinical and molecular data held locally by participating MAR-40 sites. Apply common data definitions across institutions while retaining the meaning and provenance of the original source records.
 
-The **target locally retained outputs** for each curated cohort include the following, where source availability permits. These are expected local outputs, not a claim that all cohorts or workflows currently produce them:
+The target locally retained outputs for each curated cohort include the following, where source availability permits. These are expected local outputs, not a claim that all cohorts or workflows currently produce them:
 
 - A versioned source inventory and provenance record.
 - Harmonized patient- and/or sample-level clinical metadata with documented identifiers.
@@ -69,7 +69,7 @@ Create one entry per cohort in the registry described in [Data sources](data_sou
 
 ### 5.1 Define record granularity and identifiers
 
-Distinguish **patient**, **specimen/sample**, **assay**, **treatment episode**, and **timepoint**. Repeated samples from one patient must not be counted as distinct patients. Use site-appropriate pseudonymous identifiers and preserve an approved, protected linkage when necessary.
+Distinguish patient, specimen/sample, assay, treatment episode, and timepoint. Repeated samples from one patient must not be counted as distinct patients. Use site-appropriate pseudonymous identifiers and preserve an approved, protected linkage when necessary.
 
 - `patientid`: stable within the defined cohort and uniquely linked to the relevant patient.
 - `sampleid`: stable sample identifier; one patient can have multiple sample IDs.
@@ -95,7 +95,7 @@ The MAR-40 target schema includes standardized fields such as `patientid`, `trea
 | Survival | `survival_time_os`, `event_occurred_os`, `survival_time_pfs`, `event_occurred_pfs`, `survival_unit` | Are time origin, endpoint definition, censoring and units confirmed? |
 | Assays | `rna`, `rna_info`, `dna`, `dna_info` | Is assay availability distinguished from assay type and processing method? |
 
-For the complete current target schema and accepted values, use [Data dictionary](data_dictionary.md). **Do not treat the example field list here as a replacement for the version-controlled dictionary.**
+For the complete current target schema and accepted values, use [Data dictionary](data_dictionary.md).
 
 ### 5.3 Harmonization decision procedure
 
@@ -105,7 +105,7 @@ For each source column:
 2. Confirm the source definition from the publication, metadata file, protocol, or data provider.
 3. Select a target MAR-40 variable only where the meanings align.
 4. Specify the transformation (rename, recode, unit conversion, join, derived value, or no mapping).
-5. Record the decision status: **Direct**, **Conditional**, **Needs review**, or **Unmapped**.
+5. Record the decision status: Direct, Conditional, Needs review, or Unmapped.
 6. Document the reviewer, date, and evidence for clinical/biological interpretation changes.
 7. Re-run checks after updating a mapping rule; never edit only the final exported table.
 
@@ -168,7 +168,7 @@ Established gene, drug, and tumor annotation resources should be used consistent
 
 ### 6.5 Molecular harmonization and reference implementations
 
-For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see [Molecular Data Standardization](molecular_data_standardization.md). **Snakemake currently supports a locally tested Hwang clinical/RNA example and a cohort-visualization workflow. Broader clinical and RNA/DNA standardization workflows are in progress; Nextflow is planned for downstream distributed analyses.** The BHK Lab [AnnotationGx](https://github.com/bhklab/AnnotationGx) and [ICB_Common](https://github.com/BHKLAB-DataProcessing/ICB_Common) repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.
+For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see [Molecular Data Standardization](molecular_data_standardization.md). **Snakemake currently supports a locally tested Hwang clinical/RNA example and a cohort-visualization workflow.** The BHK Lab [AnnotationGx](https://github.com/bhklab/AnnotationGx) and [ICB_Common](https://github.com/BHKLAB-DataProcessing/ICB_Common) repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.
 
 ## 7. Build harmonized objects and link clinical/molecular data
 
@@ -213,35 +213,23 @@ The [Snakemake cohort visualization workflow](visualization_workflow.md) provide
 
 ## 9. Local outputs and reproducibility
 
-Suggested **target site-local output structure**, subject to implementation status (these files are not all generated automatically by current workflows and must not be shared between centres):
+## 9. Local outputs and reproducibility
 
-```text
-<cohort_id>/
-├── source_manifest.tsv           # Source inventory, versions, permitted paths/checksums
-├── mapping_log.tsv               # Source -> MAR-40 transformations and decisions
-├── clinical_harmonized.csv       # Locally retained harmonized clinical metadata
-├── assay_manifest.tsv            # Available assays and processing parameters
-├── qc_summary.tsv                # QC checks, results, exceptions
-├── unresolved_issues.tsv         # Items requiring reviewer decisions
-└── run_manifest.txt              # Git commit, environment, execution parameters, date
-```
+Each participating centre retains its harmonized clinical and molecular data, QC results, and processing records within its approved computing environment. No data or site-specific outputs are shared between centres. Only version-controlled pipelines, documentation, generic configurations, and synthetic examples are shared to support reproducible distributed analyses.
 
-A molecular-data object (e.g. `.rds` MAE) may be produced at the originating site when supported by the cohort and workflow. These outputs remain within the site’s approved environment; the tree above is a **local organization convention**, not an inter-site handoff.
+Each workflow should document input sources and versions, data transformations, QC results, software dependencies, configuration settings, Git commit, execution details, and any unresolved issues. Molecular data objects (e.g., **MultiAssayExperiment**) are generated and retained locally when applicable.
 
-The implemented [MAR-40 Snakemake visualization workflow](visualization_workflow.md) can generate standardized descriptive figures, cohort summaries, variable-availability and missingness reports, and supporting QC tables from harmonized sample-level metadata. These outputs support curation review but do not replace source-level validation, endpoint assessment, or scientific approval. The suggested handoff files above are not all automatically generated by that workflow.
+The [MAR-40 Snakemake visualization workflow](visualization_workflow.md) generates descriptive figures, cohort summaries, and QC-support reports from harmonized metadata. These outputs support data review but do not replace source-level validation or scientific QC.
 
-Capture the following run details: source file versions/checksums, approved execution location, Git commit, Pixi/other environment lockfile, workflow command, tool versions, mapping version, start date, curator and reviewer. Scripts should be rerunnable without hard-coded local machine paths; use paths/configuration described in [Usage](usage.md).
+Workflows should be reproducible without hard-coded local paths. See the  [Usage](usage.md) for configuration and execution instructions.
 
 ### Suggested submission review checklist
 
 - [ ] Data sources, access permissions, and provenance are documented.
-- [ ] Clinical metadata follow the MAR-40 standardized data dictionary.
-- [ ] Patient and sample identifiers are consistent and correctly linked.
-- [ ] Cancer types, treatments, response, and survival variables are harmonized according to the agreed definitions.
-- [ ] Molecular data processing, reference genomes, and source or approved target annotation versions are documented.
-- [ ] Clinical and molecular data are correctly integrated, including MAE validation where applicable.
-- [ ] Quality-control checks are completed, and unresolved issues are documented.
-- [ ] Harmonized outputs and processing steps are reproducible using version-controlled scripts.
+- [ ] Clinical metadata and molecular data follow MAR-40 standardization guidelines.
+- [ ] Patient–sample mapping and assay integration are validated, where applicable.
+- [ ] QC checks are completed, with unresolved issues documented.
+- [ ] Processing steps, configurations, and outputs are reproducible using version-controlled workflows.
 
 ## 10. Handling exceptions and SOP changes
 
