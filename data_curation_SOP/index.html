@@ -118,10 +118,8 @@
     <li class="toctree-l2"><a class="reference internal" href="#10-handling-exceptions-and-sop-changes">10. Handling exceptions and SOP changes</a>
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#11-maintaining-cross-site-consistency">11. Maintaining cross-site consistency</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#document-history">Document history</a>
     </li>
-        </ul>
+    <li class="toctree-l2"><a class="reference internal" href="#document-history">Document history</a>
     </li>
     </ul>
                   </li>
@@ -172,12 +170,12 @@
             <div class="section" itemprop="articleBody">
               
                 <h1 id="mar-40-data-curation-and-harmonization-sop">MAR-40 Data Curation and Harmonization SOP</h1>
-<p><strong>Version:</strong> 1.0<br />
+<p><strong>Version:</strong> 1.1<br />
 <strong>Scope:</strong> Participating MAR-40 teams curating clinical and molecular immuno-oncology cohorts<br />
 <strong>Document Owner:</strong> Farnoosh Abbas Aghababazadeh</p>
 <h2 id="1-purpose-and-expected-outcome">1. Purpose and expected outcome</h2>
 <p>Establish a transparent, reproducible procedure for acquiring, curating, harmonizing, validating, and documenting clinical and molecular data contributed to MAR-40. Apply common data definitions across institutions while retaining the meaning and provenance of the original source records.</p>
-<p>At the end of curation, each cohort should have, <strong>where the source data permit</strong>:</p>
+<p>The <strong>target handoff</strong> for each curated cohort includes the following, <strong>where source availability and access permissions permit</strong>. These are expected deliverables, not a claim that all cohorts or workflows currently produce them:</p>
 <ul>
 <li>A versioned source inventory and provenance record.</li>
 <li>Harmonized patient- and/or sample-level clinical metadata with documented identifiers.</li>
@@ -370,7 +368,7 @@
 <p>MAR-40 harmonizes relevant clinical metadata using selected concepts from <strong>mCODE</strong> and <strong>ICGC-ARGO</strong>, adapted into the MAR-40 research data dictionary. This is a mapping reference and does not establish full implementation or certification against either specification. For response, survival, treatment and specimen timepoints, preserve source meanings and document every transformation; see <a href="../clinical_metadata_standardization/">Clinical Metadata Standardization</a>.</p>
 <h2 id="6-molecular-data-curation">6. Molecular data curation</h2>
 <h3 id="61-inventory-available-assay-data">6.1 Inventory available assay data</h3>
-<p>The curation workflow covers processed RNA-seq counts/TPM, microarray expression, RNA-seq FASTQ, SNV mutation files, and CNA segment or matrix data. For each assay record the originating platform, sample IDs, reference genome, gene annotation, pipeline/tool versions, normalization, filtering, and quality metrics where available.</p>
+<p>The curation framework considers processed RNA-seq counts/TPM, microarray expression, RNA-seq FASTQ, SNV/indel mutation files, and CNA segment or matrix data. The availability and processing status of these inputs vary by cohort. For each assay record the originating platform, sample IDs, reference genome, gene annotation, pipeline/tool versions, normalization, filtering, and quality metrics where available.</p>
 <h3 id="62-rna-expression">6.2 RNA expression</h3>
 <ul>
 <li>Prefer source-supported normalized expression values and record their measurement scale.</li>
@@ -394,7 +392,7 @@
 <p>Record the annotation release, reference genome, gene identifier format, and processing method for each dataset. Any conversion between annotation versions, gene identifiers, or genome builds must be explicitly documented and traceable, including the mapping strategy and any unmapped or duplicated features.</p>
 <p>Established gene, drug, and tumor annotation resources should be used consistently, with the corresponding resource versions recorded.</p>
 <h3 id="65-molecular-harmonization-and-reference-implementations">6.5 Molecular harmonization and reference implementations</h3>
-<p>For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see <a href="../molecular_data_standardization/">Molecular Data Standardization</a>. <strong>Snakemake is used for standardization/harmonization; Nextflow is planned for downstream MAR-40 analyses.</strong> The BHK Lab <a href="https://github.com/bhklab/AnnotationGx">AnnotationGx</a> and <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common">ICB_Common</a> repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.</p>
+<p>For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see <a href="../molecular_data_standardization/">Molecular Data Standardization</a>. <strong>Snakemake currently supports a locally tested Hwang clinical/RNA example and a cohort-visualization workflow. Broader clinical and RNA/DNA standardization workflows are in progress; Nextflow is planned for downstream distributed analyses.</strong> The BHK Lab <a href="https://github.com/bhklab/AnnotationGx">AnnotationGx</a> and <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common">ICB_Common</a> repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.</p>
 <h2 id="7-build-harmonized-objects-and-link-clinicalmolecular-data">7. Build harmonized objects and link clinical/molecular data</h2>
 <p>For R/Bioconductor workflows, supported integration objects include:</p>
 <ul>
@@ -403,7 +401,7 @@
 <li><code>MultiAssayExperiment</code> (MAE) to combine assays with clinical metadata and sample-to-patient links.</li>
 </ul>
 <p><strong>Minimum structural checks:</strong> <code>assay()</code> feature/sample axes match <code>rowData()</code> and <code>colData()</code>; each assay's sample IDs can be traced to the relevant patient; and <code>sampleMap()</code> relationships are checked rather than assumed. Maintain clear provenance when inputs differ by source, preprocessing or assay type.</p>
-<p>MAE should be considered a <strong>target integration representation</strong>, not a requirement to fabricate molecular assays for a clinical-only cohort. The exact MAR-40 output contract and filenames should be defined in <a href="../data_dictionary/">Data dictionary</a> and <a href="../usage/">Usage</a>.</p>
+<p>MAE is an <strong>optional integration representation</strong> when supported by the data and workflow, not a requirement for clinical-only cohorts. The exact MAR-40 output contract and filenames should be defined in <a href="../data_dictionary/">Data dictionary</a> and <a href="../usage/">Usage</a>.</p>
 <h2 id="8-quality-control-and-release-gates">8. Quality control and release gates</h2>
 <p>Quality control (QC) is performed at three stages: <strong>source data</strong>, <strong>post-harmonization</strong>, and <strong>integrated outputs</strong>. Apply the checks relevant to each cohort and its available modalities; a clinical-only cohort does not require molecular-assay QC. Detailed validation rules, thresholds, and reporting conventions are maintained in the <a href="../quality_control/">Quality Control Guide</a>.</p>
 <table>
@@ -445,15 +443,15 @@
 <p>Record the QC disposition, reviewer, review date, outstanding issues, and any restrictions in the cohort QC summary. A <strong>Pass</strong> indicates completion of the specified curation checks, not automatic suitability for every downstream analysis.</p>
 <p>The <a href="../visualization_workflow/">Snakemake cohort visualization workflow</a> provides <strong>descriptive QC support</strong>, including cohort summaries, variable-availability and missingness reports, and selected conflict flags. Its plots and tables do <strong>not</strong> replace source-level validation, scientific review, or endpoint-specific analysis-readiness checks. In particular, a nonmissing survival time <strong>or</strong> event field does not establish a valid time–event pair.</p>
 <h2 id="9-outputs-reproducibility-and-handoff">9. Outputs, reproducibility, and handoff</h2>
-<p>Suggested cohort handoff contents, subject to institutional permissions:</p>
+<p>Suggested <strong>target</strong> cohort handoff contents, subject to institutional permissions and implementation status (these files are not all generated automatically by current workflows):</p>
 <pre><code class="language-text">&lt;cohort_id&gt;/
-├── source_manifest.tsv           # Source inventory, versions, permitted paths/checksums
-├── mapping_log.tsv               # Source -&gt; MAR-40 transformations and decisions
-├── clinical_harmonized.csv       # Approved de-identified clinical metadata, if shareable
-├── assay_manifest.tsv            # Available assays and processing parameters
-├── qc_summary.tsv                # QC checks, results, exceptions
-├── unresolved_issues.tsv         # Items requiring reviewer decisions
-└── run_manifest.txt              # Git commit, environment, execution parameters, date
+├── source_manifest.tsv           # Source inventory, versions, permitted paths/checksums
+├── mapping_log.tsv               # Source -&gt; MAR-40 transformations and decisions
+├── clinical_harmonized.csv       # Approved de-identified clinical metadata, if shareable
+├── assay_manifest.tsv            # Available assays and processing parameters
+├── qc_summary.tsv                # QC checks, results, exceptions
+├── unresolved_issues.tsv         # Items requiring reviewer decisions
+└── run_manifest.txt              # Git commit, environment, execution parameters, date
 </code></pre>
 <p>A molecular-data object (e.g. <code>.rds</code> MAE) may be produced in an approved destination when supported by the cohort and workflow. This is the recommended cohort handoff structure; include only files supported by the cohort and permitted by institutional access requirements.</p>
 <p>The implemented <a href="../visualization_workflow/">MAR-40 Snakemake visualization workflow</a> can generate standardized descriptive figures, cohort summaries, variable-availability and missingness reports, and supporting QC tables from harmonized sample-level metadata. These outputs support curation review but do not replace source-level validation, endpoint assessment, or scientific approval. The suggested handoff files above are not all automatically generated by that workflow.</p>
@@ -475,8 +473,8 @@
 <p>The harmonization framework is shared across participating MAR-40 teams. Each site should use the current version of the <a href="../data_dictionary/">Data dictionary</a>, <a href="../data_sources/">Data sources</a>, <a href="../quality_control/">Quality control</a>, and <a href="../usage/">Usage</a> documentation when producing a cohort release.</p>
 <p>Changes to shared variable definitions, OncoTree classifications, treatment grouping, clinical endpoints, assay representations, QC criteria, or output formats must be recorded in version-controlled documentation and reviewed by the designated scientific/data leads before being applied across cohorts. Site-specific exceptions remain traceable in the mapping log and QC report.</p>
 <p>Changes affecting the interpretation of previously harmonized cohorts should trigger an assessment of whether existing outputs require regeneration. Preserve the source definitions, transformation rules, and previous output versions to support reproducibility.</p>
-<p><strong>---</strong></p>
-<h3 id="document-history">Document history</h3>
+<hr />
+<h2 id="document-history">Document history</h2>
 <table>
 <thead>
 <tr>
@@ -490,7 +488,7 @@
 <tr>
 <td>1.0</td>
 <td>November 20, 2026</td>
-<td>Active</td>
+<td>Superseded</td>
 <td>MAR-40 cross-site data curation and harmonization SOP for UCL, McGill University, and UHN; includes source provenance, clinical and molecular harmonization, QC, and reproducibility procedures.</td>
 </tr>
 </tbody>
