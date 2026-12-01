@@ -21,7 +21,7 @@ The goal is to distinguish three questions:
 - Assess QC at the **correct record grain** (cohort, patient, sample, treatment episode, response assessment, or assay).
 - Report counts **and denominators**. Distinguish samples from unique cohort-patients.
 - QC status describes the readiness of a **particular output for a declared purpose**, not a blanket judgment of cohort quality.
-- Keep local, restricted row-level issue files separate from shareable summaries; release only what data permissions allow.
+- Keep all clinical and molecular data, QC reports, issue logs, and site-specific outputs within each centre’s approved environment. Share only version-controlled pipelines, documentation, generic configurations, and synthetic examples.
 
 ## 2. QC stages and responsibilities
 
@@ -30,7 +30,7 @@ The goal is to distinguish three questions:
 | **A. Source QC** | Original source tables, files, publication/provider documentation | Provenance, permissions, file integrity, source schema, identifiers, assay definitions | Source manifest and source QC findings |
 | **B. Post-harmonization QC** | Standardized clinical/sample/treatment tables and mapping log | Target schema, transformations, controlled values, missingness, consistency, endpoint definitions | Clinical QC and mapping-issue summaries |
 | **C. Integration QC** | Molecular assay files, sample mappings, optional SE/MAE objects | Sample linkage, feature IDs, annotation/build, matrix dimensions, assay provenance | Molecular/integration QC summary |
-| **D. Release review** | QC results, issues, manifests, outputs | Outstanding blocking findings, documented limitations, authorized destination | Cohort QC disposition and reviewer record |
+| **D. Local QC review** | QC results, issues, manifests, outputs | Outstanding blocking findings, documented limitations, approved local output location | Local QC disposition and reviewer record |
 
 **Responsibilities:** The contributing site's curator executes and documents checks. Site scientific/data leads review clinically important ambiguities and access restrictions. The MAR-40 harmonization team maintains shared rules and evaluates cross-cohort comparability. Changes to the shared rules follow the SOP's version-control process.
 
@@ -44,7 +44,7 @@ The goal is to distinguish three questions:
 | `Review` | Scientific meaning, mapping, compatibility, or linkage is ambiguous | Investigate; document interpretation and reviewer decision |
 | `Info` | Expected missingness, study limitation, or nonblocking deviation | Quantify and disclose; retain for analysis planning |
 
-The final **cohort/output disposition** is one of:
+The final **local cohort/output disposition** is one of:
 
 - **Pass:** Applicable checks completed without unresolved blocking findings; essential provenance is available.
 - **Pass with documented limitations:** Data are usable for a stated purpose but have nonblocking limitations that are recorded and reviewed.
@@ -61,7 +61,7 @@ Do **not** set an arbitrary global missingness cutoff for all clinical variables
 | SRC-03 | Inputs readable and traceable | Filenames/locations, source revision, format, and checksums when permitted | Error |
 | SRC-04 | Original data preserved | Source inputs not silently edited or overwritten | Error |
 | SRC-05 | Schema and record grain documented | Each table identifies whether rows are patients, samples, visits, treatments, or assays | Review |
-| SRC-06 | Approved execution and output destination | Restricted data remain in authorized institutional environments | Error |
+| SRC-06 | Approved execution and output destination | All source, derived, and QC outputs remain at the originating institution | Error |
 
 Record missing source documentation explicitly. Do not assert a version, license, approval, or source interpretation that cannot be verified.
 
@@ -97,14 +97,14 @@ Recognize documented missing representations (e.g., blank, `NA`, `N/A`, `Unknown
 | CLN-07 | Sampling timing | `Pre`/`On`/`Post` only when source chronology or definition supports assignment | Review |
 | CLN-08 | Access metadata | Canonical `access_type` documented; legacy `access type` mapped through explicit adapter | Review |
 
-Unrecognized values must be reported, not silently discarded, mapped to `Other`, or converted to missing. Use `Other` only where the dictionary and source evidence support that designation.
+Unrecognized values must be flagged, not silently discarded or reclassified. Confirm standardized treatment labels (`PD-1/PD-L1`, `CTLA4`, `IO+combo`, `IO+chemo`, `IO+targeted`) against the source regimen and documented rules.
 
 ### 5.3 Response and survival outcomes
 
 | Rule ID | Check | Expected outcome | Default severity |
 |---|---|---|---|
 | OUT-01 | RECIST response | `recist` values/assessment criteria (e.g., CR/PR/SD/PD or evaluability status) documented with criteria version/timepoint | Review |
-| OUT-02 | Binary response | `response` definition documented; not automatically derived from RECIST or clinical benefit | Review |
+| OUT-02 | Binary response | `response` follows documented source definitions or verified ICB_Common `Get_Response()` rules; preserve original RECIST/PFS | Review |
 | OUT-03 | OS/PFS time | Nonnegative numeric values in **months**, with source unit and conversion recorded | Error / Review |
 | OUT-04 | Event indicator | `event_occurred_os` / `event_occurred_pfs` explicitly recoded to verified `1 = event`, `0 = censored` | Error / Review |
 | OUT-05 | Time/event pairing | Count records with both valid duration and event indicator for each endpoint | Info / Review |
@@ -150,81 +150,39 @@ The dictionary uses **`Direct`**, **`Conditional`**, **`Needs review`**, and **`
 
 Cross-cohort comparability should be evaluated for **the intended scientific use case**. A variable can be syntactically standardized but remain biologically or clinically incomparable; the issue must be visible to analysts.
 
-## 8. Standard QC reports and output contract
+## 8. Local QC records and reproducibility
 
-Each cohort should generate or document the following artifacts **when applicable and permitted**. These are recommended names consistent with the [SOP](data_curation_SOP.md); a shareable aggregate report can be substituted for restricted row-level outputs.
+Each site should retain a QC summary, mapping decisions, unresolved issues, and a run manifest in its approved environment. Names and file formats may vary by workflow; these are **local records**, not inter-site deliverables. Current workflows do not necessarily generate all of these automatically.
 
-```text
-<cohort_id>/
-├── source_manifest.tsv          # Sources, access, versions and authorized paths
-├── mapping_log.tsv              # Variable-/value-level mapping rules and decisions
-├── qc_summary.tsv              # One row per QC check, with findings and denominators
-├── unresolved_issues.tsv        # Issue details and decisions, in approved storage
-├── assay_manifest.tsv           # Assay types and processing/annotation provenance, if present
-└── run_manifest.txt             # Code/environment/input provenance
-```
+A concise QC summary should record the `cohort`, `rule_id`, record level, number checked (`n_checked`), number flagged (`n_flagged`), severity, check status, and a short explanation. Record counts with their denominators. Keep issue-level details in a separate local log, with the responsible reviewer and resolution status.
 
-Additional recommended QC views may be produced from the same checks: `missingness_summary.tsv`, `patient_sample_validation.tsv`, `endpoint_completeness.tsv`, and `molecular_qc_summary.tsv`. Keep one canonical issue log, rather than conflicting copies with different statuses.
+For reproducibility, retain source versions/checksums where available, mapping and QC rule versions, configuration, Git commit, software environment (including Pixi lockfile and relevant R packages), execution command, date, and local output path. The same versioned workflow should be executable at each site without transferring datasets or QC results.
 
-### 8.1 `qc_summary.tsv` columns
-
-| Column | Meaning |
-|---|---|
-| `cohort` | Cohort identifier |
-| `qc_stage` | `Source`, `Harmonized`, `Integration`, or `Release` |
-| `rule_id` | Stable identifier defined in this document or a versioned rule configuration |
-| `domain` | Identity, clinical, outcome, molecular, provenance, mapping, etc. |
-| `record_grain` | Cohort, patient, sample, assay, episode, etc. |
-| `n_checked` | Number of eligible records checked |
-| `n_flagged` | Number of records or instances flagged for this check |
-| `severity` | `Error`, `Review`, or `Info` |
-| `check_status` | `Pass`, `Flagged`, or `Not applicable` |
-| `description` | Concise finding/interpretation |
-| `issue_log_ref` | Local pointer to issue record(s), where permitted |
-| `rule_version` | QC-rule implementation version |
-| `run_id` | Identifier linking the result to the run manifest |
-
-For rules that apply once per cohort or file, use the appropriate grain and denominator; do not report percentages without explaining the checked population. A **flagged** finding does not necessarily mean the entire cohort is on hold.
-
-### 8.2 `unresolved_issues.tsv` columns
-
-Recommended fields: `issue_id`, `cohort`, `rule_id`, `affected_grain`, `affected_record_key` (local/restricted where needed), `description`, `severity`, `mapping_status` (if relevant), `evidence`, `proposed_action`, `owner`, `reviewer`, `review_date`, `resolution`, `issue_status`, `run_id`.
-
-Store patient-level identifiers or sensitive source values only in approved storage. Share sanitized aggregates or non-identifying issue summaries when authorized.
-
-### 8.3 `run_manifest.txt` minimum content
-
-Record input source IDs and versions/checksums where permitted; workflow/script and Git commit; data dictionary and mapping versions; environment lockfile or package versions; configuration, run date, site/curator, authorized output path, and QC rule version. Re-running against the same permitted inputs and versions should regenerate the QC outputs without manual edits to the final tables.
-
-## 9. Review and release procedure
+## 9. Local QC review procedure
 
 1. **Execute** the applicable QC checks on source, harmonized, and integrated data, as supported by the cohort's modalities.
 2. **Inspect** every `Error` and clinically material `Review` finding; document fixes, scientific interpretation, or explicit limitations.
 3. **Re-run** affected checks after code, mapping, or data corrections; preserve the run/version history.
 4. **Assign a disposition** (`Pass`, `Pass with documented limitations`, or `Hold for review`) for the specific output and intended analysis.
-5. **Record the designated reviewer and decision** consistent with site responsibilities in the SOP; confirm that sharing and destination are authorized before any cross-site release.
-6. **Release only approved outputs** with their manifests and permissible QC summaries.
+5. **Record the site reviewer and local disposition** for the intended analysis.
+6. **Retain approved outputs and supporting records locally**; do not transfer datasets or site-specific QC outputs between centres.
 
-A held cohort need not be discarded: the relevant issue may affect only a particular assay or endpoint. The release decision should specify what is usable, restricted, pending review, or excluded from a stated analysis.
+A held cohort need not be discarded: the relevant issue may affect only a particular assay or endpoint. The local review decision should specify what is usable, restricted, pending review, or excluded from a stated analysis.
 
-### Curation and harmonization QC checklist
+### Curation and QC checklist
 
-- [ ] Source identity, provenance, access classification and permissions documented.
-- [ ] Required identifiers valid at the correct grain; patient–sample links checked.
-- [ ] Harmonized fields validated against the versioned dictionary.
-- [ ] OncoTree cancer classification and treatment-group mappings reviewed.
-- [ ] Response and OS/PFS definitions, units, event coding and completeness checked.
-- [ ] RNA/DNA assay metadata, GENCODE/source annotation, genome build and processing provenance reviewed where applicable.
-- [ ] SE/MAE and `sampleMap` validated if created.
-- [ ] Missingness and mapping issues reported with counts, denominators and dispositions.
-- [ ] QC outputs and run manifest saved in approved storage, with the correct version identifiers.
-- [ ] Relevant site reviewer decision and permitted release destination documented.
+- [ ] Sources, permissions, versions, and original definitions are documented.
+- [ ] Identifiers and patient–sample links are validated at the correct record level.
+- [ ] Clinical and molecular mappings follow the agreed dictionary and annotation rules.
+- [ ] Response, survival, and assay-specific checks are completed where applicable.
+- [ ] Missingness, flagged findings, and unresolved issues are documented with counts and denominators.
+- [ ] The site reviewer records a local disposition, and the run can be reproduced from versioned code and configurations.
 
 ## 10. Maintenance and change control
 
 The MAR-40 harmonization team maintains this framework alongside the [SOP](data_curation_SOP.md) and [Data Dictionary](data_dictionary.md). New validation rules must include a stable `rule_id`, objective, input grain, expected result, severity, implementation version, and examples/test cases. Changes that alter clinical interpretations, mapping categories, endpoint comparability or assay processing require review by the relevant scientific/data leads.
 
-Record changes in Git; preserve enough version information to reproduce earlier QC results. If a rule change affects previously released cohorts, assess whether outputs should be regenerated and document that decision. This document defines the **QC specification**; executable implementations and configuration are maintained with the workflows described in [Usage](usage.md).
+Record changes in Git; preserve enough version information to reproduce earlier QC results. If a rule change affects previously processed cohorts, assess whether local outputs should be regenerated and document that decision. This document defines the **QC specification**; executable implementations and configuration are maintained with the workflows described in [Usage](usage.md).
 
 ### Document history
 
