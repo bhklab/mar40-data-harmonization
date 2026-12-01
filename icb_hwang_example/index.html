@@ -74,37 +74,17 @@
     <ul class="current">
     <li class="toctree-l2"><a class="reference internal" href="#overview">Overview</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#source-and-attribution">Source and attribution</a>
+    <li class="toctree-l2"><a class="reference internal" href="#files-and-local-inputs">Files and local inputs</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#repository-structure">Repository structure</a>
+    <li class="toctree-l2"><a class="reference internal" href="#processing-steps">Processing steps</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#required-local-input-data">Required local input data</a>
+    <li class="toctree-l2"><a class="reference internal" href="#software-and-configuration">Software and configuration</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#processing-workflow">Processing workflow</a>
-        <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#geo-preprocessing-and-sample-mapping">GEO preprocessing and sample mapping</a>
+    <li class="toctree-l2"><a class="reference internal" href="#run-the-workflow">Run the workflow</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#clinical-harmonization">Clinical harmonization</a>
+    <li class="toctree-l2"><a class="reference internal" href="#observed-local-results">Observed local results</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#molecular-availability">Molecular availability</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#rna-expression-harmonization">RNA expression harmonization</a>
-    </li>
-    <li class="toctree-l3"><a class="reference internal" href="#multiassayexperiment-construction">MultiAssayExperiment construction</a>
-    </li>
-        </ul>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#software-dependencies">Software dependencies</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#run-from-the-repository-root">Run from the repository root</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#validated-local-execution">Validated local execution</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#quality-control-and-planned-improvements">Quality control and planned improvements</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#mar-40-data-dictionary-considerations">MAR-40 data dictionary considerations</a>
-    </li>
-    <li class="toctree-l2"><a class="reference internal" href="#data-sharing">Data sharing</a>
+    <li class="toctree-l2"><a class="reference internal" href="#qc-compatibility-and-data-retention">QC, compatibility, and data retention</a>
     </li>
     </ul>
                   </li>
@@ -139,76 +119,16 @@
           <div role="main" class="document" itemscope="itemscope" itemtype="http://schema.org/Article">
             <div class="section" itemprop="articleBody">
               
-                <h1 id="example-1-icb_hwang-clinical-rna">Example 1 — ICB_Hwang (Clinical + RNA)</h1>
-<p><strong>Status:</strong> Implemented and successfully executed locally using Pixi, Snakemake, and R. Automated quality control is planned.</p>
+                <h1 id="example-1-icb_hwang-clinical-rna">Example 1 - ICB_Hwang (Clinical + RNA)</h1>
+<p><strong>Version:</strong> 1.0<br />
+<strong>Scope:</strong> Local clinical and targeted RNA processing example for MAR-40  </p>
 <h2 id="overview">Overview</h2>
-<p>The Hwang immunotherapy cohort is available through GEO accession <strong>GSE136961</strong>. This example demonstrates a reproducible workflow for harmonizing clinical metadata and targeted RNA expression data and integrating them into an expression-only MultiAssayExperiment (MAE).</p>
-<p>The workflow uses GEO clinical metadata, TPM-normalized gene expression, cohort-specific clinical harmonization functions, and GENCODE v19 gene annotations. It does <strong>not</strong> generate DNA assay data.</p>
-<table>
-<thead>
-<tr>
-<th>Component</th>
-<th style="text-align: right;">Validated local result</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Clinical records</td>
-<td style="text-align: right;">21</td>
-</tr>
-<tr>
-<td>RNA expression samples</td>
-<td style="text-align: right;">21</td>
-</tr>
-<tr>
-<td>Original expression features</td>
-<td style="text-align: right;">393</td>
-</tr>
-<tr>
-<td>Harmonized expression genes</td>
-<td style="text-align: right;">390</td>
-</tr>
-<tr>
-<td>Genes matched to GENCODE v19</td>
-<td style="text-align: right;">381</td>
-</tr>
-<tr>
-<td>Unmatched genes</td>
-<td style="text-align: right;">9</td>
-</tr>
-<tr>
-<td>Annotated genes</td>
-<td style="text-align: right;">381</td>
-</tr>
-<tr>
-<td>MAE sample mappings</td>
-<td style="text-align: right;">21</td>
-</tr>
-<tr>
-<td>Expression transformation</td>
-<td style="text-align: right;"><code>log2(TPM + 1)</code></td>
-</tr>
-<tr>
-<td>Gene annotation</td>
-<td style="text-align: right;">GENCODE v19</td>
-</tr>
-</tbody>
-</table>
-<p>The expression data originate from an <strong>Oncomine Immune Response Research Assay</strong> targeted immune-response panel, not whole-transcriptome RNA sequencing.</p>
-<h2 id="source-and-attribution">Source and attribution</h2>
-<ul>
-<li><strong>Original repository:</strong> <a href="https://github.com/RibaA/ICB_Hwang">RibaA/ICB_Hwang</a></li>
-<li><strong>GEO dataset:</strong> <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE136961">GSE136961</a></li>
-<li><strong>MAR-40 R scripts:</strong> <code>workflow/icb_hwang/scripts/</code></li>
-<li><strong>Snakemake entry point:</strong> <code>workflow/icb_hwang/Snakefile</code></li>
-<li><strong>Rule definitions:</strong> <code>workflow/icb_hwang/rules.smk</code></li>
-<li><strong>Configuration:</strong> <code>config/icb_hwang.yaml</code></li>
-</ul>
-<p>The MAR-40 implementation adapts the original Hwang processing scripts to this repository's paths and Snakemake orchestration, while preserving cohort-specific processing conventions where applicable.</p>
-<h2 id="repository-structure">Repository structure</h2>
+<p>This example processes clinical metadata and targeted RNA expression from the <a href="https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE136961">Hwang cohort (GSE136961)</a> and creates an expression-only <code>MultiAssayExperiment</code> (MAE). The expression data come from the <strong>Oncomine Immune Response Research Assay</strong>, not whole-transcriptome RNA-seq. No DNA assay is generated.</p>
+<p>The workflow adapts scripts from <a href="https://github.com/RibaA/ICB_Hwang">RibaA/ICB_Hwang</a> and uses Snakemake to run five R processing steps. It has been tested locally, but full automated and scientific QC is not yet implemented.</p>
+<h2 id="files-and-local-inputs">Files and local inputs</h2>
+<p>The following files are tracked in the MAR-40 repository:</p>
 <pre><code class="language-text">config/
 └── icb_hwang.yaml
-
 workflow/
 └── icb_hwang/
     ├── Snakefile
@@ -219,22 +139,16 @@ workflow/
         ├── Format_cased_sequenced.R
         ├── Format_EXPR.R
         └── create_MAE.R
-
 data/
 └── examples/
     └── icb_hwang/
-        ├── README.md
-        ├── download/
-        ├── annot/
-        └── curation/
+        └── README.md
 </code></pre>
-<p>The Hwang workflow has a dedicated Snakefile and runs independently of the clinical visualization workflow.</p>
-<h2 id="required-local-input-data">Required local input data</h2>
-<p>Place the following files under <code>data/examples/icb_hwang/</code> before running the workflow.</p>
+<p>Before running, prepare the following <strong>local, untracked</strong> inputs under <code>data/examples/icb_hwang/</code>:</p>
 <table>
 <thead>
 <tr>
-<th>Directory</th>
+<th>Folder</th>
 <th>Required file</th>
 <th>Purpose</th>
 </tr>
@@ -243,12 +157,12 @@ data/
 <tr>
 <td><code>download/</code></td>
 <td><code>GSE136961_series_matrix.txt.gz</code></td>
-<td>GEO sample and clinical metadata</td>
+<td>GEO clinical/sample metadata</td>
 </tr>
 <tr>
 <td><code>download/</code></td>
 <td><code>GSE136961_TPM.tsv.gz</code></td>
-<td>TPM-normalized targeted expression</td>
+<td>Targeted RNA expression (TPM)</td>
 </tr>
 <tr>
 <td><code>annot/</code></td>
@@ -262,104 +176,112 @@ data/
 </tr>
 </tbody>
 </table>
-<p>Other provenance files, such as <code>curation_drug.csv</code> and <code>DATASET_LOAD_INFO.csv</code>, may be retained locally in <code>annot/</code>; they are not declared as required inputs in the current five-rule pipeline.</p>
-<p>The current Snakemake workflow <strong>expects these input files locally</strong>; it does not download them automatically. Local downloads, annotation binaries, and generated curation files are excluded from Git unless separately approved for redistribution.</p>
-<h2 id="processing-workflow">Processing workflow</h2>
-<p>The workflow consists of five R scripts, with execution and dependencies managed by Snakemake.</p>
+<p>The workflow <strong>does not download these inputs automatically</strong>. See <a href="../data/examples/icb_hwang/README.md"><code>data/examples/icb_hwang/README.md</code></a> for local input preparation. The <code>download/</code>, <code>annot/</code>, and generated <code>curation/</code> folders are created locally as needed, rather than being distributed as tracked data directories.</p>
+<h2 id="processing-steps">Processing steps</h2>
 <table>
 <thead>
 <tr>
 <th>Step</th>
-<th>R script</th>
-<th>Output under <code>curation/</code></th>
+<th>Script</th>
+<th>Main local output in <code>data/examples/icb_hwang/curation/</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1. GEO preprocessing</td>
+<td>1. Prepare GEO data</td>
 <td><code>format_downloaded_data.R</code></td>
 <td><code>CLIN.txt</code>, <code>EXP_TPM.tsv</code></td>
 </tr>
 <tr>
-<td>2. Clinical harmonization</td>
+<td>2. Harmonize clinical fields</td>
 <td><code>Format_CLIN.R</code></td>
 <td><code>CLIN.csv</code></td>
 </tr>
 <tr>
-<td>3. Molecular availability</td>
+<td>3. Record assay availability</td>
 <td><code>Format_cased_sequenced.R</code></td>
 <td><code>cased_sequenced.csv</code></td>
 </tr>
 <tr>
-<td>4. RNA harmonization</td>
+<td>4. Harmonize RNA expression</td>
 <td><code>Format_EXPR.R</code></td>
 <td><code>EXPR.csv</code></td>
 </tr>
 <tr>
-<td>5. MAE construction</td>
+<td>5. Construct MAE</td>
 <td><code>create_MAE.R</code></td>
 <td><code>ICB_Hwang.rds</code></td>
 </tr>
 </tbody>
 </table>
-<h3 id="geo-preprocessing-and-sample-mapping">GEO preprocessing and sample mapping</h3>
-<p><code>format_downloaded_data.R</code> extracts sample metadata from the GEO series matrix and reads the compressed TPM data through an R gzip connection. Expression columns identified by sample titles (for example, <code>D01</code>, <code>D06</code>, and <code>N10</code>) are matched against <code>clin$title</code> and renamed using the corresponding <code>clin$geo_accession</code> values (<code>GSM...</code>). Original downloaded files remain unchanged.</p>
-<h3 id="clinical-harmonization">Clinical harmonization</h3>
-<p><code>Format_CLIN.R</code> preserves the original GEO metadata fields and creates legacy ICB clinical variables, including tissue classification, treatment class, survival times, event indicators, and derived response annotations. Survival times are converted from days to months.</p>
-<p>The cohort included <strong>nivolumab or pembrolizumab</strong> (anti-PD-1); the study-level treatment options should not be interpreted as verified patient-specific combined therapy. <code>Get_Response()</code> may derive response using PFS-related information rather than directly reproducing the source study's RECIST-based durable clinical benefit classification. These definitions require scientific review for cross-cohort analyses.</p>
-<h3 id="molecular-availability">Molecular availability</h3>
-<p><code>Format_cased_sequenced.R</code> creates the legacy ICB fields <code>patient</code>, <code>snv</code>, <code>cna</code>, and <code>expr</code>. RNA availability is checked against expression sample columns. SNV/CNA data not supplied in this curated example should not be interpreted as biological absence of alterations.</p>
-<h3 id="rna-expression-harmonization">RNA expression harmonization</h3>
-<p><code>Format_EXPR.R</code> extracts gene symbols from <code>Symbol_ID</code>, resolves duplicate symbols by retaining the row with the highest total TPM across samples, and keeps RNA-available samples. Values are transformed using <strong><code>log2(TPM + 1)</code></strong>. The output matrix has genes as rows and GEO GSM sample identifiers as columns.</p>
-<h3 id="multiassayexperiment-construction">MultiAssayExperiment construction</h3>
-<p><code>create_MAE.R</code> joins harmonized clinical and expression samples by matching identifiers, annotates genes using GENCODE v19, and constructs an expression-only MAE with a ranged SummarizedExperiment. Genes without matching annotation are omitted from the annotated MAE but remain in <code>EXPR.csv</code>.</p>
-<h2 id="software-dependencies">Software dependencies</h2>
+<p>Clinical and expression records are matched using GEO sample identifiers (<code>GSM...</code>). RNA processing resolves duplicate gene symbols by retaining the row with the highest summed TPM, then applies <code>log2(TPM + 1)</code>. GENCODE v19 annotations are used when building the ranged expression assay; unmatched genes remain in <code>EXPR.csv</code> but are excluded from the annotated MAE.</p>
+<p>The clinical script retains legacy ICB fields, converts survival times from days to months, and calls shared functions from <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common">ICB_Common</a>. In particular, <code>Get_Response()</code> may derive binary R/NR classifications from PFS information. These derived values are <strong>not automatically equivalent</strong> to the source study's response endpoint and should be reviewed before cross-cohort analysis. Treatment agents reported at study level should not be interpreted as patient-specific combinations.</p>
+<h2 id="software-and-configuration">Software and configuration</h2>
 <ul>
-<li><strong>Pixi:</strong> Launches the workflow tooling.</li>
-<li><strong>Snakemake:</strong> Schedules and connects the five processing rules.</li>
-<li><strong>R:</strong> Performs scientific data processing and constructs the MAE.</li>
+<li><strong>Pixi and Snakemake:</strong> Workflow environment and execution.</li>
+<li><strong>R/Bioconductor:</strong> Scientific processing and MAE construction. The successful local run used <strong>R 4.5.2 on Windows</strong> with <code>GEOquery</code>, <code>Biobase</code>, <code>data.table</code>, <code>stringr</code>, <code>tibble</code>, <code>SummarizedExperiment</code>, <code>MultiAssayExperiment</code>, <code>GenomicRanges</code>, and <code>S4Vectors</code>.</li>
+<li><strong>R executable:</strong> Set the local <code>Rscript</code> path in <code>config/icb_hwang.yaml</code>. Pixi does <strong>not</strong> automatically install the required R/Bioconductor packages in the current setup.</li>
+<li><strong>ICB_Common:</strong> <code>Format_CLIN.R</code> currently sources remote functions at runtime. Internet access is therefore required, and the remote commit is <strong>not yet pinned</strong>; this is a reproducibility limitation to address.</li>
 </ul>
-<p>The successfully tested local installation used <strong>R 4.5.2 on Windows</strong>. The R dependencies checked successfully were <code>GEOquery</code>, <code>Biobase</code>, <code>data.table</code>, <code>stringr</code>, <code>tibble</code>, <code>SummarizedExperiment</code>, <code>MultiAssayExperiment</code>, <code>GenomicRanges</code>, and <code>S4Vectors</code>.</p>
-<p><code>Format_CLIN.R</code> currently loads shared functions from <strong>ICB_Common</strong> on GitHub using <code>source()</code>. This requires internet access at execution time and does not yet pin those remote functions to a specific commit. The Pixi environment should not be assumed to manage the separately installed Windows R packages unless explicitly configured to do so.</p>
-<p>The R executable is configured through <code>config/icb_hwang.yaml</code>. The workflow was successfully tested using R 4.5.2 on Windows (<code>C:/Program Files/R/R-4.5.2/bin/x64/Rscript.exe</code>). Users should update this path for their local installation.</p>
-<h2 id="run-from-the-repository-root">Run from the repository root</h2>
-<p>Commands below use Git Bash syntax:</p>
-<pre><code class="language-bash"># Inspect registered rules
-pixi run snakemake \
-  --snakefile workflow/icb_hwang/Snakefile \
-  --list-rules
+<h2 id="run-the-workflow">Run the workflow</h2>
+<p>From the repository root, after preparing the inputs and checking <code>config/icb_hwang.yaml</code>:</p>
+<pre><code class="language-bash">pixi install
 
-# Preview dependencies; does not run R
-pixi run snakemake \
-  --snakefile workflow/icb_hwang/Snakefile \
-  --cores 1 \
-  --dry-run
+# Preview planned jobs
+pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1 --dry-run
 
-# Execute the Hwang workflow
-pixi run snakemake \
-  --snakefile workflow/icb_hwang/Snakefile \
-  --cores 1 \
-  --printshellcmds
+# Run locally
+pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1 --printshellcmds
 </code></pre>
-<p>In PowerShell, run each command on one line or use PowerShell's backtick continuation instead of <code>\</code>.</p>
-<p>The final object is saved to:</p>
-<p><code>data/examples/icb_hwang/curation/ICB_Hwang.rds</code></p>
-<h2 id="validated-local-execution">Validated local execution</h2>
-<p>In the successful local run, <strong>393 original expression features</strong> were reduced to <strong>390 harmonized genes</strong>; <strong>381 genes matched GENCODE v19</strong> and <strong>9 were unmatched</strong>. The final MAE contained <strong>381 annotated gene rows and 21 expression columns</strong>. The MAE contained <strong>21 clinical records</strong> and its <code>sampleMap</code> had <strong>21 mappings</strong>, with matching GEO GSM identifiers for <code>primary</code> and assay <code>colname</code>.</p>
-<p>These are observed local results showing successful processing and technical clinical–RNA sample integration. They do <strong>not</strong> establish that every clinical harmonization field has undergone full scientific validation.</p>
-<p>For manual inspection in R:</p>
+<p>These commands use Git Bash syntax and also work as single-line commands in PowerShell. The final object is written to:</p>
+<pre><code class="language-text">data/examples/icb_hwang/curation/ICB_Hwang.rds
+</code></pre>
+<h2 id="observed-local-results">Observed local results</h2>
+<table>
+<thead>
+<tr>
+<th>Check</th>
+<th style="text-align: right;">Observed result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Clinical records / RNA samples</td>
+<td style="text-align: right;">21 / 21</td>
+</tr>
+<tr>
+<td>Original expression features</td>
+<td style="text-align: right;">393</td>
+</tr>
+<tr>
+<td>Genes after symbol harmonization</td>
+<td style="text-align: right;">390</td>
+</tr>
+<tr>
+<td>GENCODE v19 annotated genes</td>
+<td style="text-align: right;">381</td>
+</tr>
+<tr>
+<td>Unmatched genes</td>
+<td style="text-align: right;">9</td>
+</tr>
+<tr>
+<td>MAE sample mappings</td>
+<td style="text-align: right;">21</td>
+</tr>
+</tbody>
+</table>
+<p>These values document <strong>one successful local execution</strong>, not an acceptance threshold for different source versions or proof of full clinical QC. To inspect the result in R:</p>
 <pre><code class="language-r">library(MultiAssayExperiment)
 mae &lt;- readRDS(&quot;data/examples/icb_hwang/curation/ICB_Hwang.rds&quot;)
 dim(mae[[&quot;expr&quot;]])
 nrow(colData(mae))
 sampleMap(mae)
 </code></pre>
-<h2 id="quality-control-and-planned-improvements">Quality control and planned improvements</h2>
-<p><strong>Automated QC is deferred.</strong> Initial manual inspection confirmed that expression samples and clinical records were present and linked in the MAE. Planned additions include automated sample correspondence checks, missingness and identifier validation, response/survival definition review, gene mapping summaries, source checksums, pinned ICB_Common functions, and cross-platform environment testing.</p>
-<h2 id="mar-40-data-dictionary-considerations">MAR-40 data dictionary considerations</h2>
-<p>This example retains some <strong>legacy ICB</strong> field definitions for compatibility with the original workflow. In particular, the meanings of <code>rna</code> and <code>rna_info</code> and the use of GSM accession as the legacy <code>patient</code> key differ from the MAR-40 core metadata specification. Future use in standardized MAR-40 visualizations or cross-cohort analyses should employ a documented mapping or adapter rather than silently changing the cohort-specific source fields.</p>
-<h2 id="data-sharing">Data sharing</h2>
-<p>Only scripts, configurations, documentation, and approved example resources should be committed to Git. Original downloaded inputs, large annotations, generated harmonized matrices, and MAE objects should remain local unless their sharing is explicitly reviewed and permitted. The documentation alone does not provide all source files or make the workflow completely self-contained.</p>
+<h2 id="qc-compatibility-and-data-retention">QC, compatibility, and data retention</h2>
+<p>Manual checks confirmed clinical/RNA sample integration in the locally generated MAE. Planned automated QC includes identifier and sample-link checks, clinical missingness and endpoint review, gene annotation summaries, input checksums, pinned external code, and cross-platform testing. See the <a href="../quality_control/">QC Framework</a> for the general validation rules.</p>
+<p>This example retains some <strong>legacy ICB field conventions</strong>, including GSM-based identifiers and RNA availability fields. Before combining its output with other MAR-40 cohorts, use a documented mapping to the <a href="../data_dictionary/">MAR-40 Data Dictionary</a> rather than assuming those fields already match the shared schema.</p>
+<p><strong>All downloaded data, annotations, harmonized tables, MAE objects, logs, and site-specific QC outputs remain at the originating centre.</strong> Across centres, share only version-controlled workflows, documentation, generic configurations, and approved synthetic examples. This repository does not contain the data needed to run the example without local input preparation.</p>
               
             </div>
           </div><footer>
