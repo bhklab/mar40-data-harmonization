@@ -247,6 +247,6 @@ Changes affecting the interpretation of previously harmonized cohorts should tri
 
 ## Document history
 
-| Version | Date | Status | Summary |
+| Version | Date | Summary |
 | --- | --- | --- | --- |
-| 1.0 | November 20, 2026 | Superseded | MAR-40 cross-site data curation and harmonization SOP for UCL, McGill University, and UHN; includes source provenance, clinical and molecular harmonization, QC, and reproducibility procedures. |
+| 1.0 | November 20, 2026 | MAR-40 cross-site data curation and harmonization SOP for UCL, McGill University, and UHN; includes source provenance, clinical and molecular harmonization, QC, and reproducibility procedures. |
