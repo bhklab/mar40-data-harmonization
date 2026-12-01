@@ -186,6 +186,6 @@ Record changes in Git; preserve enough version information to reproduce earlier 
 
 ### Document history
 
-| Version | Date | Status | Description |
-|---|---|---|---|
-| 1.0 | 2026-11-20 | Active | Initial MAR-40 cross-site QC specification aligned with Data Curation SOP v1.0 and Data Dictionary v1.0. |
+| Version | Date | Description |
+|---|---|---|
+| 1.0 | 2026-11-20  | Initial MAR-40 cross-site QC specification aligned with Data Curation SOP v1.0 and Data Dictionary v1.0. |
