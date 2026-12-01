@@ -1,6 +1,7 @@
 # MAR-40 Data Harmonization and Standardization
 
 **Authors:** [Farnoosh Abbas Aghababazadeh](https://github.com/RibaA)
+
 **Contact:** [farnoosh.abbasaghababazadeh@uhn.ca](mailto:farnoosh.abbasaghababazadeh@uhn.ca)
 
 **Description:** Shared documentation and reproducible workflows for clinical and molecular cohort curation, standardization, harmonization, and quality control in MAR-40.
