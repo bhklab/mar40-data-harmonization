@@ -46,7 +46,7 @@ datasets:
     input: data/examples/MAR40_synthetic_sample_level.csv
 ```
 
-For a new approved dataset, add another entry under `datasets:`. Set its input path to a **site-local, approved location**; do not commit private paths or datasets. The execution rule determines the R executable. If it supports an `rscript` setting, configure that value for your local installation; otherwise ensure `Rscript` is available in the execution environment.
+For a new approved dataset, add another entry under `datasets:`. Set its input path to a site-local, approved location; do not commit private paths or datasets. The execution rule determines the R executable. If it supports an `rscript` setting, configure that value for your local installation; otherwise ensure `Rscript` is available in the execution environment.
 
 ## Run the workflow
 
@@ -81,7 +81,7 @@ The workflow also produces cohort summaries, missingness/availability tables, se
 
 ## Validation and limitations
 
-The workflow has passed a Snakemake dry-run using the synthetic input. A later invocation reported that existing outputs were up to date. **This does not demonstrate a fresh R execution after the workflow was reorganized**, or full scientific validation of clinical measures.
+The workflow has passed a Snakemake dry-run using the synthetic input. A later invocation reported that existing outputs were up to date. This does not demonstrate a fresh R execution after the workflow was reorganized, or full scientific validation of clinical measures.
 
 Before using a new dataset or changing the workflow:
 
