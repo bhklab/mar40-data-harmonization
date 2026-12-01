@@ -118,7 +118,7 @@
               
                 <h1 id="mar-40-data-harmonization-and-standardization">MAR-40 Data Harmonization and Standardization</h1>
 <p><strong>Authors:</strong> <a href="https://github.com/RibaA">Farnoosh Abbas Aghababazadeh</a></p>
-<p><strong>Contact:</strong> <a href="mailto:farnoosh.abbasaghababazadeh@uhn.ca">farnoosh.abbasaghababazadeh@uhn.ca</a></p>
+<p><strong>Contact:</strong> <a href="mailto:bhklab.farnooshabbasaghababazadeh@gmail.com">bhklab.farnooshabbasaghababazadeh@gmail.com</a></p>
 <p><strong>Description:</strong> Shared documentation and reproducible workflows for clinical and molecular cohort curation, standardization, harmonization, and quality control in MAR-40.</p>
 <hr />
 <p><a href="https://github.com/prefix-dev/pixi"><img alt="Pixi" src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/prefix-dev/pixi/main/assets/badge/v0.json&amp;style=flat-square" /></a>
@@ -226,16 +226,20 @@ pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1 --dry-run
 </tbody>
 </table>
 <h2 id="repository-layout">Repository layout</h2>
-<pre><code class="language-text">config/                  Workflow settings and registry template
-workflow/icb_hwang/      Clinical + RNA Snakemake example
-workflow/visualization/  Cohort visualization Snakemake workflow
-metadata/                Shareable project mapping and inventory files
-data/examples/           Synthetic or explicitly authorized examples
-data/rawdata/            Local source-data location (restricted inputs excluded)
-data/procdata/           Local processed-data location (restricted outputs excluded)
-docs/                    Documentation
-pixi.toml, pixi.lock     Reproducible workflow environment
-ruff.toml               Python linting/formatting configuration
+<pre><code class="language-text">mar40-data-harmonization/
+├── config/                     # Workflow settings and registry template
+├── workflow/
+│   ├── icb_hwang/              # Clinical + RNA Snakemake example
+│   └── visualization/          # Cohort visualization Snakemake workflow
+├── metadata/                   # Approved mapping and inventory files
+├── data/
+│   ├── examples/               # Synthetic or authorized examples
+│   ├── rawdata/                # Local source data (restricted data excluded from Git)
+│   └── procdata/               # Local processed data (restricted data excluded from Git)
+├── docs/                       # Documentation and usage guides
+├── pixi.toml                   # Workflow environment and tasks
+├── pixi.lock                   # Locked dependencies
+└── ruff.toml                   # Python linting and formatting settings
 </code></pre>
 <h2 id="data-protection-and-reproducibility">Data protection and reproducibility</h2>
 <p>Do not commit controlled/private patient-level data, identifiers, credentials or restricted outputs. Keep only approved metadata, code and synthetic/authorized examples in this repository. Preserve source versions, mappings, QC decisions and software versions for reproducible runs. The <a href="usage/">Usage Guide</a> explains how to reproduce the available examples.</p>
@@ -293,5 +297,5 @@ ruff.toml               Python linting/formatting configuration
 
 <!--
 MkDocs version : 1.6.1
-Build Date UTC : 2026-12-01 17:26:04.331227+00:00
+Build Date UTC : 2026-12-01 17:29:02.236762+00:00
 -->
