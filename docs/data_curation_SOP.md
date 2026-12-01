@@ -1,6 +1,6 @@
 # MAR-40 Data Curation and Harmonization SOP
 
-**Version:** 1.1  
+**Version:** 1.0  
 **Scope:** Participating MAR-40 teams curating clinical and molecular immuno-oncology cohorts  
 **Document Owner:** Farnoosh Abbas Aghababazadeh
 
