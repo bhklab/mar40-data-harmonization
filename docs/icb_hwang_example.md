@@ -1,45 +1,21 @@
-# Example 1 — ICB_Hwang (Clinical + RNA)
+# Example 1 - ICB_Hwang (Clinical + RNA)
 
-**Status:** Implemented and successfully executed locally using Pixi, Snakemake, and R. Automated quality control is planned.
+**Version:** 1.0  
+**Scope:** Local clinical and targeted RNA processing example for MAR-40  
 
 ## Overview
 
-The Hwang immunotherapy cohort is available through GEO accession **GSE136961**. This example demonstrates a reproducible workflow for harmonizing clinical metadata and targeted RNA expression data and integrating them into an expression-only MultiAssayExperiment (MAE).
+This example processes clinical metadata and targeted RNA expression from the [Hwang cohort (GSE136961)](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE136961) and creates an expression-only `MultiAssayExperiment` (MAE). The expression data come from the **Oncomine Immune Response Research Assay**, not whole-transcriptome RNA-seq. No DNA assay is generated.
 
-The workflow uses GEO clinical metadata, TPM-normalized gene expression, cohort-specific clinical harmonization functions, and GENCODE v19 gene annotations. It does **not** generate DNA assay data.
+The workflow adapts scripts from [RibaA/ICB_Hwang](https://github.com/RibaA/ICB_Hwang) and uses Snakemake to run five R processing steps. It has been tested locally, but full automated and scientific QC is not yet implemented.
 
-| Component | Validated local result |
-|---|---:|
-| Clinical records | 21 |
-| RNA expression samples | 21 |
-| Original expression features | 393 |
-| Harmonized expression genes | 390 |
-| Genes matched to GENCODE v19 | 381 |
-| Unmatched genes | 9 |
-| Annotated genes | 381 |
-| MAE sample mappings | 21 |
-| Expression transformation | `log2(TPM + 1)` |
-| Gene annotation | GENCODE v19 |
+## Files and local inputs
 
-The expression data originate from an **Oncomine Immune Response Research Assay** targeted immune-response panel, not whole-transcriptome RNA sequencing.
-
-## Source and attribution
-
-- **Original repository:** [RibaA/ICB_Hwang](https://github.com/RibaA/ICB_Hwang)
-- **GEO dataset:** [GSE136961](https://www.ncbi.nlm.nih.gov/geo/query/acc.cgi?acc=GSE136961)
-- **MAR-40 R scripts:** `workflow/icb_hwang/scripts/`
-- **Snakemake entry point:** `workflow/icb_hwang/Snakefile`
-- **Rule definitions:** `workflow/icb_hwang/rules.smk`
-- **Configuration:** `config/icb_hwang.yaml`
-
-The MAR-40 implementation adapts the original Hwang processing scripts to this repository's paths and Snakemake orchestration, while preserving cohort-specific processing conventions where applicable.
-
-## Repository structure
+The following files are tracked in the MAR-40 repository:
 
 ```text
 config/
 └── icb_hwang.yaml
-
 workflow/
 └── icb_hwang/
     ├── Snakefile
@@ -50,115 +26,76 @@ workflow/
         ├── Format_cased_sequenced.R
         ├── Format_EXPR.R
         └── create_MAE.R
-
 data/
 └── examples/
     └── icb_hwang/
-        ├── README.md
-        ├── download/
-        ├── annot/
-        └── curation/
+        └── README.md
 ```
 
-The Hwang workflow has a dedicated Snakefile and runs independently of the clinical visualization workflow.
+Before running, prepare the following **local, untracked** inputs under `data/examples/icb_hwang/`:
 
-## Required local input data
-
-Place the following files under `data/examples/icb_hwang/` before running the workflow.
-
-| Directory | Required file | Purpose |
-|---|---|---|
-| `download/` | `GSE136961_series_matrix.txt.gz` | GEO sample and clinical metadata |
-| `download/` | `GSE136961_TPM.tsv.gz` | TPM-normalized targeted expression |
+| Folder | Required file | Purpose |
+| --- | --- | --- |
+| `download/` | `GSE136961_series_matrix.txt.gz` | GEO clinical/sample metadata |
+| `download/` | `GSE136961_TPM.tsv.gz` | Targeted RNA expression (TPM) |
 | `annot/` | `curation_tissue.csv` | Tissue harmonization |
 | `annot/` | `Gencode.v19.annotation.RData` | Gene annotations (`features_gene`) |
 
-Other provenance files, such as `curation_drug.csv` and `DATASET_LOAD_INFO.csv`, may be retained locally in `annot/`; they are not declared as required inputs in the current five-rule pipeline.
+The workflow **does not download these inputs automatically**. See [`data/examples/icb_hwang/README.md`](../data/examples/icb_hwang/README.md) for local input preparation. The `download/`, `annot/`, and generated `curation/` folders are created locally as needed, rather than being distributed as tracked data directories.
 
-The current Snakemake workflow **expects these input files locally**; it does not download them automatically. Local downloads, annotation binaries, and generated curation files are excluded from Git unless separately approved for redistribution.
+## Processing steps
 
-## Processing workflow
+| Step | Script | Main local output in `data/examples/icb_hwang/curation/` |
+| --- | --- | --- |
+| 1. Prepare GEO data | `format_downloaded_data.R` | `CLIN.txt`, `EXP_TPM.tsv` |
+| 2. Harmonize clinical fields | `Format_CLIN.R` | `CLIN.csv` |
+| 3. Record assay availability | `Format_cased_sequenced.R` | `cased_sequenced.csv` |
+| 4. Harmonize RNA expression | `Format_EXPR.R` | `EXPR.csv` |
+| 5. Construct MAE | `create_MAE.R` | `ICB_Hwang.rds` |
 
-The workflow consists of five R scripts, with execution and dependencies managed by Snakemake.
+Clinical and expression records are matched using GEO sample identifiers (`GSM...`). RNA processing resolves duplicate gene symbols by retaining the row with the highest summed TPM, then applies `log2(TPM + 1)`. GENCODE v19 annotations are used when building the ranged expression assay; unmatched genes remain in `EXPR.csv` but are excluded from the annotated MAE.
 
-| Step | R script | Output under `curation/` |
-|---|---|---|
-| 1. GEO preprocessing | `format_downloaded_data.R` | `CLIN.txt`, `EXP_TPM.tsv` |
-| 2. Clinical harmonization | `Format_CLIN.R` | `CLIN.csv` |
-| 3. Molecular availability | `Format_cased_sequenced.R` | `cased_sequenced.csv` |
-| 4. RNA harmonization | `Format_EXPR.R` | `EXPR.csv` |
-| 5. MAE construction | `create_MAE.R` | `ICB_Hwang.rds` |
+The clinical script retains legacy ICB fields, converts survival times from days to months, and calls shared functions from [ICB_Common](https://github.com/BHKLAB-DataProcessing/ICB_Common). In particular, `Get_Response()` may derive binary R/NR classifications from PFS information. These derived values are **not automatically equivalent** to the source study's response endpoint and should be reviewed before cross-cohort analysis. Treatment agents reported at study level should not be interpreted as patient-specific combinations.
 
-### GEO preprocessing and sample mapping
+## Software and configuration
 
-`format_downloaded_data.R` extracts sample metadata from the GEO series matrix and reads the compressed TPM data through an R gzip connection. Expression columns identified by sample titles (for example, `D01`, `D06`, and `N10`) are matched against `clin$title` and renamed using the corresponding `clin$geo_accession` values (`GSM...`). Original downloaded files remain unchanged.
+- **Pixi and Snakemake:** Workflow environment and execution.
+- **R/Bioconductor:** Scientific processing and MAE construction. The successful local run used **R 4.5.2 on Windows** with `GEOquery`, `Biobase`, `data.table`, `stringr`, `tibble`, `SummarizedExperiment`, `MultiAssayExperiment`, `GenomicRanges`, and `S4Vectors`.
+- **R executable:** Set the local `Rscript` path in `config/icb_hwang.yaml`. Pixi does **not** automatically install the required R/Bioconductor packages in the current setup.
+- **ICB_Common:** `Format_CLIN.R` currently sources remote functions at runtime. Internet access is therefore required, and the remote commit is **not yet pinned**; this is a reproducibility limitation to address.
 
-### Clinical harmonization
+## Run the workflow
 
-`Format_CLIN.R` preserves the original GEO metadata fields and creates legacy ICB clinical variables, including tissue classification, treatment class, survival times, event indicators, and derived response annotations. Survival times are converted from days to months.
-
-The cohort included **nivolumab or pembrolizumab** (anti-PD-1); the study-level treatment options should not be interpreted as verified patient-specific combined therapy. `Get_Response()` may derive response using PFS-related information rather than directly reproducing the source study's RECIST-based durable clinical benefit classification. These definitions require scientific review for cross-cohort analyses.
-
-### Molecular availability
-
-`Format_cased_sequenced.R` creates the legacy ICB fields `patient`, `snv`, `cna`, and `expr`. RNA availability is checked against expression sample columns. SNV/CNA data not supplied in this curated example should not be interpreted as biological absence of alterations.
-
-### RNA expression harmonization
-
-`Format_EXPR.R` extracts gene symbols from `Symbol_ID`, resolves duplicate symbols by retaining the row with the highest total TPM across samples, and keeps RNA-available samples. Values are transformed using **`log2(TPM + 1)`**. The output matrix has genes as rows and GEO GSM sample identifiers as columns.
-
-### MultiAssayExperiment construction
-
-`create_MAE.R` joins harmonized clinical and expression samples by matching identifiers, annotates genes using GENCODE v19, and constructs an expression-only MAE with a ranged SummarizedExperiment. Genes without matching annotation are omitted from the annotated MAE but remain in `EXPR.csv`.
-
-## Software dependencies
-
-- **Pixi:** Launches the workflow tooling.
-- **Snakemake:** Schedules and connects the five processing rules.
-- **R:** Performs scientific data processing and constructs the MAE.
-
-The successfully tested local installation used **R 4.5.2 on Windows**. The R dependencies checked successfully were `GEOquery`, `Biobase`, `data.table`, `stringr`, `tibble`, `SummarizedExperiment`, `MultiAssayExperiment`, `GenomicRanges`, and `S4Vectors`.
-
-`Format_CLIN.R` currently loads shared functions from **ICB_Common** on GitHub using `source()`. This requires internet access at execution time and does not yet pin those remote functions to a specific commit. The Pixi environment should not be assumed to manage the separately installed Windows R packages unless explicitly configured to do so.
-
-The R executable is configured through `config/icb_hwang.yaml`. The workflow was successfully tested using R 4.5.2 on Windows (`C:/Program Files/R/R-4.5.2/bin/x64/Rscript.exe`). Users should update this path for their local installation.
-
-## Run from the repository root
-
-Commands below use Git Bash syntax:
+From the repository root, after preparing the inputs and checking `config/icb_hwang.yaml`:
 
 ```bash
-# Inspect registered rules
-pixi run snakemake \
-  --snakefile workflow/icb_hwang/Snakefile \
-  --list-rules
+pixi install
 
-# Preview dependencies; does not run R
-pixi run snakemake \
-  --snakefile workflow/icb_hwang/Snakefile \
-  --cores 1 \
-  --dry-run
+# Preview planned jobs
+pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1 --dry-run
 
-# Execute the Hwang workflow
-pixi run snakemake \
-  --snakefile workflow/icb_hwang/Snakefile \
-  --cores 1 \
-  --printshellcmds
+# Run locally
+pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1 --printshellcmds
 ```
 
-In PowerShell, run each command on one line or use PowerShell's backtick continuation instead of `\`.
+These commands use Git Bash syntax and also work as single-line commands in PowerShell. The final object is written to:
 
-The final object is saved to:
+```text
+data/examples/icb_hwang/curation/ICB_Hwang.rds
+```
 
-`data/examples/icb_hwang/curation/ICB_Hwang.rds`
+## Observed local results
 
-## Validated local execution
+| Check | Observed result |
+| --- | ---: |
+| Clinical records / RNA samples | 21 / 21 |
+| Original expression features | 393 |
+| Genes after symbol harmonization | 390 |
+| GENCODE v19 annotated genes | 381 |
+| Unmatched genes | 9 |
+| MAE sample mappings | 21 |
 
-In the successful local run, **393 original expression features** were reduced to **390 harmonized genes**; **381 genes matched GENCODE v19** and **9 were unmatched**. The final MAE contained **381 annotated gene rows and 21 expression columns**. The MAE contained **21 clinical records** and its `sampleMap` had **21 mappings**, with matching GEO GSM identifiers for `primary` and assay `colname`.
-
-These are observed local results showing successful processing and technical clinical–RNA sample integration. They do **not** establish that every clinical harmonization field has undergone full scientific validation.
-
-For manual inspection in R:
+These values document **one successful local execution**, not an acceptance threshold for different source versions or proof of full clinical QC. To inspect the result in R:
 
 ```r
 library(MultiAssayExperiment)
@@ -168,14 +105,10 @@ nrow(colData(mae))
 sampleMap(mae)
 ```
 
-## Quality control and planned improvements
+## QC, compatibility, and data retention
 
-**Automated QC is deferred.** Initial manual inspection confirmed that expression samples and clinical records were present and linked in the MAE. Planned additions include automated sample correspondence checks, missingness and identifier validation, response/survival definition review, gene mapping summaries, source checksums, pinned ICB_Common functions, and cross-platform environment testing.
+Manual checks confirmed clinical/RNA sample integration in the locally generated MAE. Planned automated QC includes identifier and sample-link checks, clinical missingness and endpoint review, gene annotation summaries, input checksums, pinned external code, and cross-platform testing. See the [QC Framework](quality_control.md) for the general validation rules.
 
-## MAR-40 data dictionary considerations
+This example retains some **legacy ICB field conventions**, including GSM-based identifiers and RNA availability fields. Before combining its output with other MAR-40 cohorts, use a documented mapping to the [MAR-40 Data Dictionary](data_dictionary.md) rather than assuming those fields already match the shared schema.
 
-This example retains some **legacy ICB** field definitions for compatibility with the original workflow. In particular, the meanings of `rna` and `rna_info` and the use of GSM accession as the legacy `patient` key differ from the MAR-40 core metadata specification. Future use in standardized MAR-40 visualizations or cross-cohort analyses should employ a documented mapping or adapter rather than silently changing the cohort-specific source fields.
-
-## Data sharing
-
-Only scripts, configurations, documentation, and approved example resources should be committed to Git. Original downloaded inputs, large annotations, generated harmonized matrices, and MAE objects should remain local unless their sharing is explicitly reviewed and permitted. The documentation alone does not provide all source files or make the workflow completely self-contained.
+**All downloaded data, annotations, harmonized tables, MAE objects, logs, and site-specific QC outputs remain at the originating centre.** Across centres, share only version-controlled workflows, documentation, generic configurations, and approved synthetic examples. This repository does not contain the data needed to run the example without local input preparation.
