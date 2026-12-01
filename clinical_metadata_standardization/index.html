@@ -115,10 +115,11 @@
               
                 <h1 id="mar-40-clinical-metadata-standardization">MAR-40 Clinical Metadata Standardization</h1>
 <p><strong>Version:</strong> 1.0<br />
-<strong>Scope:</strong> Clinical metadata curation, standardization, harmonization, and validation across MAR-40 immunotherapy cohorts.  </p>
+<strong>Scope:</strong> Clinical metadata curation, standardization, harmonization, and validation across MAR-40 immunotherapy cohorts.</p>
 <h2 id="overview">Overview</h2>
-<p>This document describes the clinical metadata standardization framework for MAR-40. The framework is informed by selected common oncology data elements and definitions from mCODE and ICGC-ARGO, adapted to the available clinical data and research objectives.</p>
-<p>Source variables, original definitions, transformation rules, and mapping decisions are preserved to support reproducibility and FAIR-aligned data management. This approach does not imply full compliance with either standard.</p>
+<p>This document describes the clinical metadata standardization framework for MAR-40. The framework draws on selected oncology data elements and definitions from mCODE and ICGC-ARGO, adapted to the available source data and research objectives. It does not imply full compliance with either standard.</p>
+<p>Each participating centre applies shared definitions and reproducible workflows within its approved computing environment. Clinical records and site-specific outputs remain local; only pipelines, documentation, generic configurations, and synthetic examples are shared between centres.</p>
+<p>Preserve source variable names, original definitions, transformation rules, and mapping decisions to support reproducibility and FAIR-aligned data management. See the <a href="../data_dictionary/">Data Dictionary</a> for the current target fields and the <a href="../data_curation_SOP/">Data Curation SOP</a> for the overall procedure.</p>
 <h2 id="core-clinical-metadata">Core Clinical Metadata</h2>
 <table>
 <thead>
@@ -137,12 +138,12 @@
 <tr>
 <td>Disease</td>
 <td>Cancer type, histology, stage, metastatic status</td>
-<td>Document classification standards; avoid inferring missing values</td>
+<td>Document classification standards; do not infer missing values</td>
 </tr>
 <tr>
 <td>Therapy</td>
 <td>Treatment agents, drug targets, combinations, treatment line, exposure dates</td>
-<td>Distinguish treatment regimen, molecular target, and subsequent therapies</td>
+<td>Keep targets (e.g., PD-1, PD-L1, CTLA-4) distinct from regimens (e.g., IO+IO, IO+chemotherapy)</td>
 </tr>
 <tr>
 <td>Sampling</td>
@@ -152,7 +153,7 @@
 <tr>
 <td>Response</td>
 <td>RECIST or study-defined criteria, response category, assessment time</td>
-<td>Preserve original response definitions and document derived R/NR classifications</td>
+<td>Preserve original response and document derived R/NR classifications</td>
 </tr>
 <tr>
 <td>Survival</td>
@@ -162,29 +163,30 @@
 <tr>
 <td>Data access and provenance</td>
 <td>Access classification, study identifier, data source and version</td>
-<td>Preserve provenance and comply with data access restrictions</td>
+<td>Preserve provenance and keep source records and outputs within approved local environments</td>
 </tr>
 </tbody>
 </table>
 <h2 id="source-to-standard-mapping">Source-to-Standard Mapping</h2>
-<p>For each cohort:</p>
+<p>For each cohort, within the originating centre:</p>
 <ol>
-<li>Document the source dataset, version, and clinical data structure.</li>
+<li>Document the source dataset, version, permissions, and clinical data structure.</li>
 <li>Identify original variable names, definitions, and permitted values.</li>
-<li>Map source variables to standardized MAR-40 fields using documented rules.</li>
-<li>Preserve missing, ambiguous, and unmapped values for review.</li>
+<li>Map source variables to MAR-40 target fields using documented rules.</li>
+<li>Retain missing, ambiguous, and unmapped values for review; do not infer them.</li>
 <li>Validate patient and sample identifiers, specimen relationships, and collection timepoints.</li>
-<li>Assess variable completeness, consistency, duplicates, and endpoint definitions.</li>
-<li>Generate standardized clinical tables and mapping/QC summaries.</li>
+<li>Check completeness, consistency, duplicates, and endpoint definitions at the appropriate record level.</li>
+<li>Generate and retain harmonized tables, mapping records, and QC summaries locally.</li>
 </ol>
 <h2 id="special-considerations">Special Considerations</h2>
 <ul>
-<li><strong>Treatment response:</strong> Response criteria may differ across cohorts, including RECIST, RANO, pathological response, and study-defined classifications. Original categories should be retained, with harmonized response definitions documented separately.</li>
-<li><strong>Survival outcomes:</strong> Preserve original time origins, units, event definitions, and censoring information. Analysis-specific censoring rules should not replace source metadata.</li>
-<li><strong>Patient and sample duplication:</strong> Evaluate potential duplicate patients or samples within and across cohorts before calculating combined patient totals.</li>
-<li><strong>Missing data:</strong> Distinguish missing, unavailable, and not applicable values. Missing clinical information should not be interpreted as a negative observation.</li>
-<li><strong>FAIR principles:</strong> Apply consistent identifiers, documented metadata definitions, provenance tracking, and controlled-access procedures to improve data findability, interoperability, and reuse.</li>
+<li><strong>Treatment response:</strong> Keep original RECIST or other study-defined response values separate from derived binary response (<code>R</code>/<code>NR</code>). For ICB cohorts using the agreed approach, refer to the <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common"><code>Get_Response()</code> function in ICB_Common</a>: CR/PR map to R, PD to NR, and SD is evaluated using six-month PFS criteria. If RECIST is unavailable, use documented alternate response information or PFS as specified by the function; otherwise retain missing values. Verify PFS units, event coding, and the function version before applying it. Other assessment systems (e.g., RANO or pathological response) require source-specific interpretation.</li>
+<li><strong>Survival outcomes:</strong> Preserve original time origins, units, event definitions, and censoring information. Document any conversion to harmonized units; analysis-specific censoring rules must not replace source metadata.</li>
+<li><strong>Patient and sample duplication:</strong> Evaluate duplicates and repeated samples at the correct record level. Do not count repeated samples as independent patients; do not assume patient identities can be linked across cohorts without verified linkage.</li>
+<li><strong>Missing data:</strong> Distinguish missing, unavailable, and not applicable values. Missing clinical information is not a negative observation.</li>
+<li><strong>Reproducibility and local retention:</strong> Maintain versioned mapping decisions, software and configuration details, QC outcomes, and provenance at each centre. Share only the reusable pipeline and supporting non-sensitive materials, not clinical records or site-specific outputs.</li>
 </ul>
+<p>For implementation instructions, see the <a href="../usage/">Usage Guide</a>; for detailed QC criteria, see <a href="../quality_control/">Quality Control</a>.</p>
               
             </div>
           </div><footer>
