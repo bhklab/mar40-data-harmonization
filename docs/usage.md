@@ -1,253 +1,133 @@
 # MAR-40 Usage Guide
 
-**Version:** 1.0   
-**Scope:** Participating MAR-40 collaborators at UHN, UCL, and McGill University
+**Version:** 1.1  
+**Scope:** MAR-40 collaborators at UHN, UCL, and McGill; local clinical/molecular data preparation and cohort visualization.
 
-## 1. Purpose
+## 1. Purpose and workflow status
 
-This guide explains how collaborators can run the implemented MAR-40 clinical cohort visualization workflow and describes the planned clinical and molecular harmonization examples. It complements the [Data Curation SOP](data_curation_SOP.md), [Data Dictionary](data_dictionary.md), [Quality Control Framework](quality_control.md), and [Data Sources Guide](data_sources.md).
+This guide explains how to install the workflow environment, run available examples, check inputs and outputs, and document reproducible results. Scientific definitions and release criteria are described in the [Data Curation SOP](data_curation_SOP.md), [Data Dictionary](data_dictionary.md), [Clinical Metadata Standardization](clinical_metadata_standardization.md), [Molecular Data Standardization](molecular_data_standardization.md), and [Quality Control](quality_control.md) guides.
 
-The repository uses **Pixi** for environment management and **Snakemake** for the implemented cohort visualization workflow. The proposed clinical/RNA/DNA harmonization pipelines remain separate from this working example and are not yet executable.
-
-The workflow must be executable inside each site's approved computing environment. The presence of code or documentation does not authorize the movement of controlled-access or private data between institutions.
-
-## 2. Two reference examples
-
-Two additional **planned** example cohorts will demonstrate different assay configurations. Neither clinical/molecular harmonization example should be presented as implemented yet. The existing synthetic sample-level dataset is for the **implemented descriptive visualization workflow**.
-
-| Example | Available inputs | Intended outputs |
+| Workflow | Status | Purpose |
 | --- | --- | --- |
-| **Example 1: Clinical + RNA** | Clinical metadata, RNA expression, patient-to-sample mapping | Harmonized clinical metadata and RNA matrix, QC reports, provenance, optional RNA MAE |
-| **Example 2: Clinical + RNA + DNA** | Clinical metadata, RNA expression, DNA alteration data, patient-to-sample mapping | Harmonized clinical metadata, RNA and DNA data, QC reports, provenance, optional multi-assay MAE |
+| [Cohort visualization](visualization_workflow.md) | **Implemented** | Summarize harmonized sample-level clinical metadata using the included synthetic example |
+| [Hwang clinical + RNA](icb_hwang_example.md) | **Implemented; locally tested** | Process one public cohort's clinical and expression data and construct an expression-based MultiAssayExperiment (MAE) |
+| General clinical metadata standardization | **In progress** | Extend source-to-target harmonization and QC across cohorts |
+| General RNA/DNA standardization | **In progress** | Extend molecular preprocessing, annotation, linkage, and QC across cohorts; no general-purpose runnable example yet |
 
-Examples should contain **synthetic data or data explicitly authorized for public redistribution**. They should illustrate realistic source-specific variable names, missing values, and repeated patient samples. They must not contain direct patient identifiers.
+## 2. Prerequisites and installation
 
-**Assay availability is explicit:** Example 1 does not require or generate DNA files. DNA processing is enabled only for cohorts where DNA inputs are declared.
-
-## 3. Prerequisites and environment
-
-- Git, to obtain the repository and track code versions.
-- [Pixi](https://pixi.sh/latest/), to install the locked project environment.
-- Snakemake, R, Python, and Bioconductor dependencies **as declared by the project's environment configuration**.
-- Read/write permissions for the selected local input and output locations.
-
-From a terminal, clone the repository (or use an existing checkout):
+Install **Git** and [**Pixi**](https://pixi.sh/latest/). Work from the repository root:
 
 ```bash
 git clone https://github.com/bhklab/mar40-data-harmonization.git
 cd mar40-data-harmonization
 pixi install
+pixi run snakemake --version
 ```
 
-`pixi install` assumes the checkout includes a valid Pixi manifest. Do not install additional untracked package versions as a substitute for the agreed project environment; document any site-specific changes.
+Pixi manages the declared Python/Snakemake environment. **R and the required R/Bioconductor packages for the Hwang example must be installed separately** (locally tested with R 4.5.2). Follow the [Hwang Example Guide](icb_hwang_example.md) to check the required R packages and source inputs. Use only source files and storage locations approved for your institution.
 
-## 4. Input data contract
+## 3. Repository paths and inputs
 
-For the **implemented visualization workflow**, the input is a previously harmonized sample-level CSV with required identifiers `cohort`, `patientid`, and `sampleid`. Configure its path in `config/visualization.yaml`. For the **planned molecular examples**, provide cohort-specific configurations identifying available clinical and assay inputs. The latter paths below are illustrative and are not assertions that those files exist.
+The following are **tracked files/directories** from the repository; locally generated outputs and restricted inputs are not assumed to be tracked.
 
 ```text
-data/
-├── examples/
-│   └── MAR40_synthetic_sample_level.csv  # Existing visualization example
-├── rawdata/
-│   └── examples/                          # Proposed, not yet implemented
-│       ├── example_clinical_rna/
-│       │   ├── clinical.csv
-│       │   ├── rna_expression.tsv
-│       │   └── sample_map.csv
-│       └── example_clinical_rna_dna/
-│           ├── clinical.csv
-│           ├── rna_expression.tsv
-│           ├── dna_alterations.tsv
-│           └── sample_map.csv
-└── procdata/
-
-results/
-└── visualization/
-    └── example/                            # Generated outputs
+mar40-data-harmonization/
+├── config/
+│   ├── icb_hwang.yaml                  # Hwang workflow configuration
+│   ├── visualization.yaml              # Visualization configuration
+│   └── cohort_registry_template.csv    # Cohort registry template
+├── workflow/
+│   ├── icb_hwang/                     # Hwang Snakefile, rules, R scripts
+│   └── visualization/                 # Visualization Snakefile, rules, R script
+├── metadata/
+│   ├── clinical_variable_mapping.tsv  # Source-to-target mapping records
+│   └── cohort_inventory.tsv           # Cohort inventory metadata
+├── data/
+│   ├── examples/                      # Synthetic/authorized example data
+│   ├── rawdata/                       # Local source-data area (README tracked)
+│   └── procdata/                      # Local processed-data area (README tracked)
+├── docs/                              # Documentation
+├── pixi.toml                          # Environment and workflow tasks
+├── pixi.lock                          # Resolved dependency versions
+└── ruff.toml                          # Python quality configuration
 ```
 
-### 4.1 Clinical metadata
+The included synthetic input is `data/examples/MAR40_synthetic_sample_level.csv`. Configure **actual input and output paths** in `config/visualization.yaml` or `config/icb_hwang.yaml` as appropriate; do not assume a generated `results/` or `logs/` directory has already been committed.
 
-The source file should contain a documented patient identifier, and any additional fields available for cancer type, histology, stage, age, sex, treatment, response, survival, and sampling timepoints. The source file **does not need to use standardized column names**: mappings to the MAR-40 target variables must be documented according to the [Data Dictionary](data_dictionary.md).
+### 3.1 Input requirements
 
-- Treat `(cohort, patientid)` as the unique patient key for cohort-level summaries unless a validated cross-cohort linkage exists.
-- Preserve original source values in the approved environment; do not silently replace unrecognized codes.
-- Document survival units, time origin, and event/censoring conventions before transformation.
-- Missing optional clinical data are reported as missing, not treated as negative observations.
-
-### 4.2 RNA expression
-
-Document whether the input is counts, TPM, another normalized expression scale, or microarray data. Capture the platform, gene identifier system, genome build when relevant, normalization method, transformation, reference annotation release, and sample identifiers.
-
-MAR-40 generally uses **GENCODE v19 for applicable published/processed datasets** and **GENCODE v40 for standardized reprocessing when raw data are available**; when a publication or source supplies a specific annotation release, retain that documented information. Do **not** assume a dataset used GENCODE v19 solely because it is published or its annotation is unknown. Any gene-ID or genome-build conversion must be traceable.
-
-### 4.3 DNA alterations (Example 2 only)
-
-Document the actual assay and input representation (for example, SNV/indel calls, CNA segments, or a curated alteration matrix). Capture the genome build, variant annotation and filtering methods, sample IDs, and rules used to produce a gene-by-sample representation. **Do not assume all DNA datasets contain both SNV and CNA data.**
-
-### 4.4 Patient-to-sample linkage
-
-A sample mapping file or equivalent verified linkage must associate each assay sample with its clinical patient. Multiple samples per patient and different sample availability across assays are permitted, but ambiguous or unmatched IDs must be reported by QC.
-
-## 5. Cohort-specific configuration
-
-The implemented visualization workflow uses `config/visualization.yaml`, with a `datasets:` configuration for harmonized sample-level CSV inputs. The following `cohorts:` YAML is **only a proposal for the future clinical/RNA/DNA workflows**; it is not compatible with the current visualization rules:
-
-```yaml
-cohorts:
-  example_clinical_rna:
-    clinical: data/rawdata/examples/example_clinical_rna/clinical.csv
-    sample_map: data/rawdata/examples/example_clinical_rna/sample_map.csv
-    rna:
-      enabled: true
-      file: data/rawdata/examples/example_clinical_rna/rna_expression.tsv
-      units: source_documented
-      annotation: source_documented
-    dna:
-      enabled: false
-
-  example_clinical_rna_dna:
-    clinical: data/rawdata/examples/example_clinical_rna_dna/clinical.csv
-    sample_map: data/rawdata/examples/example_clinical_rna_dna/sample_map.csv
-    rna:
-      enabled: true
-      file: data/rawdata/examples/example_clinical_rna_dna/rna_expression.tsv
-      units: source_documented
-      annotation: source_documented
-    dna:
-      enabled: true
-      file: data/rawdata/examples/example_clinical_rna_dna/dna_alterations.tsv
-      representation: source_documented
-      genome_build: source_documented
-```
-
-The final schema, mapping-file paths, and workflow target names must match the implemented `Snakefile` and shared config before execution.
-
-## 6. Workflow stages
-
-For either example, the intended sequence is:
-
-1. **Register inputs:** record cohort, provenance, access classification, source version, available assays, and input checksums where permitted.
-2. **Harmonize clinical data:** apply versioned source-to-target mappings, controlled values, and unit conversions.
-3. **Prepare molecular assays:** validate identifiers and measurement scales; process RNA and, only where declared, DNA.
-4. **Validate linkages:** check clinical IDs, assay sample IDs, and patient-to-sample relationships.
-5. **Integrate data:** construct appropriate harmonized tables and, where supported, a `MultiAssayExperiment` (MAE).
-6. **Run QC:** generate missingness, mapping, consistency, assay, and integration checks.
-7. **Record provenance:** capture input versions, code commit, environment, rule versions, exceptions, and output locations.
-
-**QC checks should flag uncertain mappings rather than silently dropping records.** Final release or permitted sharing follows the access conditions and review process defined in the SOP.
-
-## 7. Running Snakemake
-
-### 7.1 Implemented clinical visualization workflow
-
-The working Snakemake workflow creates descriptive cohort figures and summary/QC-support reports from standardized sample-level clinical metadata. It does **not** harmonize source clinical data or process RNA/DNA files.
-
-| Component | Current path |
+| Input | Minimum checks |
 | --- | --- |
-| Example input | `data/examples/MAR40_synthetic_sample_level.csv` |
-| Configuration | `config/visualization.yaml` |
-| Workflow entry point | `workflow/visualization/Snakefile` |
-| Snakemake rule | `workflow/visualization/rules.smk` |
-| Analysis script | `workflow/visualization/clinical_visualization.R` |
-| Output directory | `results/visualization/example/` |
-| Execution log | `logs/visualization/example.log` |
+| **Clinical** | Record source identifiers and mappings; preserve original values; distinguish missing data from negative findings; document response definitions, survival time units, time origins, and event/censoring codes |
+| **RNA** | Record assay/platform, counts/TPM/other scale, normalization or transformation, gene identifiers, annotation release, and sample IDs |
+| **DNA (where available)** | Record assay, genome build, variant/segment representation, annotation and filtering, and sample IDs; do not assume both SNVs and CNAs are available |
+| **Clinical–assay linkage** | Verify patient-to-sample mapping and duplicates; allow repeated patients and different assays per sample but flag unresolved matches |
 
-Run the following from the **repository root** after `pixi install`:
+For the **visualization** workflow, the input must already be harmonized and contain `cohort`, `patientid`, and `sampleid`; other clinical fields may be missing. Treat `(cohort, patientid)` as the patient key within a cohort unless a cross-cohort linkage is verified.
+
+For gene annotation, preserve the documented source release. GENCODE v19 may apply to particular published/processed inputs and v40 to standardized reprocessing; do **not** infer an annotation version from the publication date alone. See the [Molecular Data Standardization](molecular_data_standardization.md) guide.
+
+## 4. Run the implemented examples
+
+### 4.1 Cohort visualization
+
+The visualization workflow **does not** harmonize raw clinical data or preprocess RNA/DNA assays. Check `config/visualization.yaml` for the chosen input and output locations, then run:
 
 ```bash
-# Check planned jobs without executing them
 pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1 --dry-run
-
-# Execute the visualization
 pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1
-
-# Recheck the workflow after execution
-pixi run snakemake --snakefile workflow/visualization/Snakefile --cores 1 --dry-run
 ```
 
-The workflow has been exercised with the synthetic example; Snakemake subsequently reported that its declared outputs were present and up to date. This confirms file-based execution and dependency tracking, **not** full clinical or molecular scientific validation.
+Review the output directory configured for the workflow. Expected figures include cancer/treatment distributions, clinical availability, sex, sample timing, and RECIST plots; supporting CSV summaries, missingness/conflict reports, and a run manifest may also be produced. See the [Visualization Workflow Guide](visualization_workflow.md) for the declared output filenames and their meanings.
 
-For figure definitions, input conventions, and troubleshooting, see the [Visualization Workflow Guide](visualization_workflow.md).
+### 4.2 Hwang clinical + RNA
 
-### 7.2 Planned clinical and molecular Snakemake workflows
+Use the [Hwang Example Guide](icb_hwang_example.md) to prepare authorized public source files, verify `config/icb_hwang.yaml`, and install the specified R packages. Then run:
 
-The **Clinical + RNA** and **Clinical + RNA + DNA** examples described in Sections 2–6 are design targets. Their harmonization rules, cohort-specific input configurations, QC checks, output contracts, and executable commands will be documented after implementation and testing. Do not run the proposed `cohorts:` YAML with the current visualization `Snakefile`.
-
-For site-specific use, configure approved local inputs and outputs; do not hard-code personal workstation paths or copy controlled data into Git.
-
-## 8. Expected output and QC records
-
-### 8.1 Implemented visualization outputs
-
-Outputs from the synthetic example are written to `results/visualization/example/`. The declared figures include:
-
-- `01_cancer_donut.png`
-- `02_treatment_donut.png`
-- `03_clinical_availability_heatmap.png` and `03_clinical_availability_heatmap.pdf`
-- `04_sex_by_cohort.png`
-- `05_sampling_timing_by_cohort.png`
-- `06_recist_by_cohort.png`
-
-The workflow also produces figure-count CSVs, cohort summaries, variable missingness/availability reports, access summaries, conflict and assay-label reports, observed follow-up summaries, and `run_manifest.txt`.
-
-These descriptive outputs facilitate review but are **not** substitutes for the full source-level, mapping, endpoint, assay, and release QC defined in the [Quality Control Framework](quality_control.md).
-
-### 8.2 Proposed clinical and molecular outputs
-
-For each planned cohort example, the target handoff is the following **proposed** structure, subject to source availability and approved sharing:
-
-```text
-<approved_output_root>/<cohort_id>/
-├── clinical_harmonized.csv
-├── rna_harmonized.*           # If RNA data are present
-├── dna_harmonized.*           # Example 2, if DNA data are present
-├── sample_map_validated.csv
-├── integrated_mae.rds        # Optional, if produced
-├── source_manifest.tsv
-├── mapping_log.tsv
-├── qc_summary.tsv
-├── unresolved_issues.tsv
-└── run_manifest.txt
+```bash
+pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1 --dry-run
+pixi run snakemake --snakefile workflow/icb_hwang/Snakefile --cores 1
 ```
 
-The filenames and exact formats will be finalized with the molecular workflows. Record QC outcomes as **Pass**, **Pass with documented limitations**, or **Hold for review**, as defined in the [Quality Control Framework](quality_control.md). Cohort-level data availability does not establish analysis readiness.
+Inspect generated clinical/RNA objects, mappings and workflow logs as documented in the Hwang guide. One previous local test matched **21 clinical/RNA records** and generated an expression-based MAE containing **381 annotated genes**. Reproducibility depends on using the documented input, code, annotation and software versions.
 
-## 9. Reproducibility and cross-site collaboration
+## 5. General clinical/RNA/DNA processing: in progress
 
-For each run, preserve or reference:
+Generalized cohort pipelines are **not yet runnable from a single shared command**. The intended processing sequence is:
 
-- Source dataset version and approved location; checksums when allowed.
-- Cohort configuration and applied mapping-rule version.
-- Git commit and Pixi lockfile/environment details.
-- RNA/DNA processing parameters, annotation resources, and software versions.
-- QC results, unresolved mappings, permitted outputs, curator/reviewer information, and execution date.
+1. **Register sources:** cohort, version, provenance, data access, assay availability and permitted locations.
+2. **Harmonize clinical metadata:** documented mappings and coding, units, outcomes and missingness.
+3. **Prepare RNA/DNA:** validate identifiers, measurement scales, annotations and assay-specific QC, only for available modalities.
+4. **Validate links and integrate:** patient-to-sample and assay mapping; create harmonized tables or an MAE where supported.
+5. **Run QC and record provenance:** retain mapping exceptions, QC decisions, input/configuration versions and execution logs.
 
-The same workflow should produce structurally comparable outputs at UHN, UCL, and McGill without requiring raw or controlled datasets to cross institutional boundaries.
+**Planned example configurations (not tracked/runnable yet):** Clinical + RNA and Clinical + RNA + DNA. Future input datasets, configuration schema and output contracts will be documented after implementation and testing. Do not use hypothetical example paths with the existing `Snakefile` files.
 
-## 10. Troubleshooting and implementation status
+Proposed per-cohort outputs may include harmonized clinical/assay tables, validated sample mappings, optional MAE, mapping/QC reports, and a run manifest. These are **planned deliverables**, not claims that such files currently exist for every cohort.
 
-| Issue | Recommended action |
+## 6. QC, reproducibility and sharing
+
+Before accepting a result, check identifier uniqueness and linkage, missingness, category mappings, assay annotations, unresolved discrepancies, and applicable QC thresholds. A dataset being available does not mean it is analysis-ready; uncertain mappings should be flagged rather than guessed. Follow the [QC guide](quality_control.md) for release decisions.
+
+For each execution, retain or reference the **source and version, approved input location, configuration, Git commit, Pixi lockfile, R package versions (if applicable), annotation resources, logs, QC decisions, and output path**.
+
+**Restricted data:** Keep private/controlled patient-level data and restricted outputs within approved institutional environments. Do not commit them, secrets, or sensitive local paths to the public repository. Share only approved code, metadata, synthetic examples, and permitted results.
+
+## 7. Troubleshooting
+
+| Issue | What to check |
 | --- | --- |
-| Snakemake command not found | Confirm `pixi install` completed, then check `pixi run snakemake --version`. |
-| Pixi dependency installation fails | Inspect Python/package compatibility and the errors during environment resolution; document any environment changes. |
-| Snakemake cannot find `workflow/visualization/Snakefile` | Run commands from the repository root, or provide the correct `--snakefile` path. |
-| Input CSV not found | Check `config/visualization.yaml` and verify that the input path is accessible locally. |
-| R script or package error | Inspect `logs/visualization/example.log` and confirm required R packages in the Pixi environment. |
-| Snakemake reports nothing to do | Expected when all declared outputs are present and up to date. |
-| Unexpected clinical values | Check source definitions and the mapping log; flag unsupported mappings rather than inferring values. |
-| RNA gene IDs differ across cohorts | Verify ID type, source annotation, GENCODE release, and explicit conversion rules (planned molecular examples). |
-| Patient/sample IDs fail to join | Inspect identifiers, duplicate records, and the verified cohort-patient-sample relationship (planned molecular examples). |
-| DNA absent for Clinical + RNA example | Expected; the planned configuration sets `dna.enabled: false`. |
-| Restricted input cannot be shared | Run locally within an approved environment and share only authorized outputs. |
-
-**Implementation status:** The clinical visualization workflow is implemented. Both clinical/RNA/DNA example pipelines are planned; before calling them runnable, provide approved example data, finalize input/output contracts, implement and test Snakemake rules, validate dependencies, and confirm the QC reports produced.
-
----
+| `pixi` or `snakemake` not found | Install Pixi, run `pixi install`, then `pixi run snakemake --version` |
+| Workflow/input file not found | Run from repository root; check the relevant `config/*.yaml` and approved source paths |
+| R/Bioconductor error | Check the Hwang prerequisites, R package versions, and execution log |
+| Snakemake reports “nothing to be done” | Declared outputs may already be up to date; inspect them or rerun a dry-run |
+| Unexpected values or duplicate IDs | Review source mapping, clinical definitions and QC reports; do not silently overwrite |
+| RNA/DNA mismatch | Verify assay availability, feature annotations, sample mapping and genome build |
+| Restricted input cannot be shared | Execute in approved local infrastructure; share only authorized outputs |
 
 ## Document history
 
-| Version | Date | Status | Summary |
-| --- | --- | --- | --- |
-| 1.0 | November 20, 2026 | Initial guide | Defined two planned clinical/molecular examples, input contracts, and reproducibility expectations. |
+| Version | Date | Summary |
+| --- | --- | --- |
+| 1.0 | November 20, 2026 | Initial guide and proposed general molecular examples |
