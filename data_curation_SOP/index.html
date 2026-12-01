@@ -61,7 +61,7 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#2-roles-accountability-and-data-stewardship">2. Roles, accountability, and data stewardship</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#21-data-protection-and-permitted-sharing">2.1 Data protection and permitted sharing</a>
+    <li class="toctree-l3"><a class="reference internal" href="#21-local-data-retention-and-shared-pipelines">2.1 Local data retention and shared pipelines</a>
     </li>
         </ul>
     </li>
@@ -103,13 +103,13 @@
     </li>
     <li class="toctree-l2"><a class="reference internal" href="#7-build-harmonized-objects-and-link-clinicalmolecular-data">7. Build harmonized objects and link clinical/molecular data</a>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#8-quality-control-and-release-gates">8. Quality control and release gates</a>
+    <li class="toctree-l2"><a class="reference internal" href="#8-quality-control-and-local-approval">8. Quality control and local approval</a>
         <ul>
-    <li class="toctree-l3"><a class="reference internal" href="#81-qc-review-and-release-decision">8.1 QC review and release decision</a>
+    <li class="toctree-l3"><a class="reference internal" href="#81-qc-review-and-local-readiness-decision">8.1 QC review and local readiness decision</a>
     </li>
         </ul>
     </li>
-    <li class="toctree-l2"><a class="reference internal" href="#9-outputs-reproducibility-and-handoff">9. Outputs, reproducibility, and handoff</a>
+    <li class="toctree-l2"><a class="reference internal" href="#9-local-outputs-and-reproducibility">9. Local outputs and reproducibility</a>
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#suggested-submission-review-checklist">Suggested submission review checklist</a>
     </li>
@@ -171,11 +171,10 @@
               
                 <h1 id="mar-40-data-curation-and-harmonization-sop">MAR-40 Data Curation and Harmonization SOP</h1>
 <p><strong>Version:</strong> 1.0<br />
-<strong>Scope:</strong> Participating MAR-40 teams curating clinical and molecular immuno-oncology cohorts<br />
-<strong>Document Owner:</strong> Farnoosh Abbas Aghababazadeh</p>
+<strong>Scope:</strong> Participating MAR-40 teams curating clinical and molecular immuno-oncology cohorts  </p>
 <h2 id="1-purpose-and-expected-outcome">1. Purpose and expected outcome</h2>
-<p>Establish a transparent, reproducible procedure for acquiring, curating, harmonizing, validating, and documenting clinical and molecular data contributed to MAR-40. Apply common data definitions across institutions while retaining the meaning and provenance of the original source records.</p>
-<p>The <strong>target handoff</strong> for each curated cohort includes the following, <strong>where source availability and access permissions permit</strong>. These are expected deliverables, not a claim that all cohorts or workflows currently produce them:</p>
+<p>Establish a transparent, reproducible procedure for acquiring, curating, harmonizing, validating, and documenting clinical and molecular data held locally by participating MAR-40 sites. Apply common data definitions across institutions while retaining the meaning and provenance of the original source records.</p>
+<p>The <strong>target locally retained outputs</strong> for each curated cohort include the following, where source availability permits. These are expected local outputs, not a claim that all cohorts or workflows currently produce them:</p>
 <ul>
 <li>A versioned source inventory and provenance record.</li>
 <li>Harmonized patient- and/or sample-level clinical metadata with documented identifiers.</li>
@@ -200,7 +199,7 @@
 </tr>
 <tr>
 <td>Site scientific/data lead</td>
-<td>Review clinical meaning, data-access constraints, and flagged ambiguities; approve site-specific submissions.</td>
+<td>Review clinical meaning, data-access constraints, and flagged ambiguities; approve local outputs and QC decisions.</td>
 </tr>
 <tr>
 <td>MAR-40 harmonization team</td>
@@ -213,13 +212,13 @@
 </tbody>
 </table>
 <p><strong>Review rule:</strong> A curator must not independently resolve a clinically consequential ambiguity by guesswork. Record it as <strong>Needs review</strong> and escalate to the site's designated reviewer. Maintain a change log for decisions applied across cohorts.</p>
-<h3 id="21-data-protection-and-permitted-sharing">2.1 Data protection and permitted sharing</h3>
+<h3 id="21-local-data-retention-and-shared-pipelines">2.1 Local data retention and shared pipelines</h3>
 <ul>
 <li>Classify data as <strong>Public</strong>, <strong>Controlled access</strong>, or <strong>Private</strong>, based on actual source permissions and institutional agreements. These labels describe access arrangements, not data completeness.</li>
-<li>Use only approved institutional environments for controlled/private patient-level information. Do not commit restricted source data, credentials, or direct identifiers to GitHub.</li>
-<li>Keep a shareable repository containing code, documentation, mappings permitted for distribution, test fixtures, and approved synthetic examples.</li>
-<li>Before sharing any outputs across borders or organizations, confirm the applicable ethics approval, data-transfer agreement, institutional policy, and export permissions. Technical reproducibility does not itself grant permission to share data.</li>
-<li>Where data cannot move between sites, execute the approved workflow locally and share only explicitly permitted metadata, reports, or aggregate results.</li>
+<li><strong>No clinical or molecular data are transferred between participating centres.</strong> Each site stores and processes its own data within its approved computing environment. This includes raw, processed, harmonized and patient-level datasets.</li>
+<li><strong>Only reproducible pipeline materials are shared across centres:</strong> version-controlled workflow code, documentation, generic schemas, non-sensitive configuration templates, and approved synthetic test examples.</li>
+<li>Cohort-specific mappings, identifiers, metadata inventories, QC reports, descriptive summaries and derived results stay at the originating site; do not upload them to the shared repository or exchange them across centres.</li>
+<li>Do not commit data, credentials, restricted paths or identifying information to GitHub. Use site-local configuration for source paths and access controls.</li>
 </ul>
 <h2 id="3-overall-workflow">3. Overall workflow</h2>
 <ol>
@@ -230,7 +229,7 @@
 <li><strong>Harmonize annotations and vocabularies.</strong> Apply versioned mappings for tumor types, drugs, endpoints, and features.</li>
 <li><strong>Integrate sample-to-patient relationships.</strong> Produce interoperable tables and MAE components, when applicable.</li>
 <li><strong>Perform automated QC and scientific review.</strong> Resolve or explicitly flag inconsistencies.</li>
-<li><strong>Release curated outputs.</strong> Version outputs and record input provenance, code commit, software environment, and reviewer decisions.</li>
+<li><strong>Finalize outputs locally.</strong> Version locally retained outputs and record input provenance, code commit, software environment, and reviewer decisions. Share only the reproducible pipeline materials, not datasets or derived data.</li>
 </ol>
 <h2 id="4-cohort-registration-and-source-inventory">4. Cohort registration and source inventory</h2>
 <p>Create one entry per cohort in the registry described in <a href="../data_sources/">Data sources</a>. Record at least:</p>
@@ -355,7 +354,7 @@
 <p>Ambiguous histology, multiple primaries, metastatic specimen labels, or unsupported subtype assignments must be flagged rather than inferred.</p>
 <h3 id="55-treatment-and-response">5.5 Treatment and response</h3>
 <p>Immunotherapy categories include: <strong>PD-1/PD-L1</strong>, <strong>CTLA4</strong>, <strong>IO+combo</strong>, <strong>IO+chemo</strong>, and <strong>IO+targeted</strong>. Preserve original regimen and component drug names; use agreed MAR-40 categories only after recording a documented mapping. Combination categories require an explicit precedence or multi-label rule agreed by participating teams.</p>
-<p>Keep <strong>RECIST best response</strong> (<code>CR</code>, <code>PR</code>, <code>SD</code>, <code>PD</code>, or evaluability status when supported) separate from <strong>binary responder/non-responder</strong> outcome. Do not derive binary response from RECIST unless the study-specific response definition and threshold are documented. Record the assessment system/version and response timepoint when available. Stable disease and non-evaluable responses must not be assigned to a binary category without an explicitly documented, study-specific rule.</p>
+<p>For binary response (R/NR), follow the <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common/blob/9d3297b69d182e459a25596971670020473a63a5/code/Get_Response.R"><code>Get_Response()</code></a>. CR/PR are classified as R and PD as NR. SD is classified using 6-month PFS criteria. When RECIST is missing, use available response information or PFS; otherwise, retain missing values. Keep original RECIST and PFS data separate, and verify PFS units and event coding before applying the rule.</p>
 <h3 id="56-survival-endpoints">5.6 Survival endpoints</h3>
 <ul>
 <li>Store OS and PFS times separately from their event indicators.</li>
@@ -402,7 +401,7 @@
 </ul>
 <p><strong>Minimum structural checks:</strong> <code>assay()</code> feature/sample axes match <code>rowData()</code> and <code>colData()</code>; each assay's sample IDs can be traced to the relevant patient; and <code>sampleMap()</code> relationships are checked rather than assumed. Maintain clear provenance when inputs differ by source, preprocessing or assay type.</p>
 <p>MAE is an <strong>optional integration representation</strong> when supported by the data and workflow, not a requirement for clinical-only cohorts. The exact MAR-40 output contract and filenames should be defined in <a href="../data_dictionary/">Data dictionary</a> and <a href="../usage/">Usage</a>.</p>
-<h2 id="8-quality-control-and-release-gates">8. Quality control and release gates</h2>
+<h2 id="8-quality-control-and-local-approval">8. Quality control and local approval</h2>
 <p>Quality control (QC) is performed at three stages: <strong>source data</strong>, <strong>post-harmonization</strong>, and <strong>integrated outputs</strong>. Apply the checks relevant to each cohort and its available modalities; a clinical-only cohort does not require molecular-assay QC. Detailed validation rules, thresholds, and reporting conventions are maintained in the <a href="../quality_control/">Quality Control Guide</a>.</p>
 <table>
 <thead>
@@ -433,27 +432,27 @@
 <li><strong>Completeness and provenance:</strong> Summarize missingness by cohort and relevant record level; retain source-to-target mapping decisions, exceptions, and applicable software/configuration versions.</li>
 <li><strong>Issue tracking:</strong> Document each material discrepancy, its impact, resolution or outstanding status, and responsible reviewer. Do not silently impute missing values or discard records.</li>
 </ul>
-<h3 id="81-qc-review-and-release-decision">8.1 QC review and release decision</h3>
-<p>Assign a documented disposition to each cohort or release:</p>
+<h3 id="81-qc-review-and-local-readiness-decision">8.1 QC review and local readiness decision</h3>
+<p>Assign a documented local QC disposition to each cohort or processing run:</p>
 <ul>
 <li><strong>Pass:</strong> Applicable QC checks are satisfied, provenance is documented, and no material unresolved issues remain.</li>
 <li><strong>Pass with documented limitations:</strong> Noncritical missingness or limitations remain, but their impact and permitted use are recorded and approved by the designated reviewer.</li>
-<li><strong>Hold for review:</strong> Material clinical or molecular ambiguities, invalid patient/sample links, failed structural checks, or unresolved data-access concerns prevent release until reviewed.</li>
+<li><strong>Hold for review:</strong> Material clinical or molecular ambiguities, invalid patient/sample links, failed structural checks, or unresolved data-access concerns prevent local approval until reviewed.</li>
 </ul>
-<p>Record the QC disposition, reviewer, review date, outstanding issues, and any restrictions in the cohort QC summary. A <strong>Pass</strong> indicates completion of the specified curation checks, not automatic suitability for every downstream analysis.</p>
+<p>Record the QC disposition, reviewer, review date, outstanding issues, and any restrictions in the cohort QC summary. A <strong>Pass</strong> indicates completion of the specified curation checks, not automatic suitability for every downstream analysis or permission to transfer data.</p>
 <p>The <a href="../visualization_workflow/">Snakemake cohort visualization workflow</a> provides <strong>descriptive QC support</strong>, including cohort summaries, variable-availability and missingness reports, and selected conflict flags. Its plots and tables do <strong>not</strong> replace source-level validation, scientific review, or endpoint-specific analysis-readiness checks. In particular, a nonmissing survival time <strong>or</strong> event field does not establish a valid time–event pair.</p>
-<h2 id="9-outputs-reproducibility-and-handoff">9. Outputs, reproducibility, and handoff</h2>
-<p>Suggested <strong>target</strong> cohort handoff contents, subject to institutional permissions and implementation status (these files are not all generated automatically by current workflows):</p>
+<h2 id="9-local-outputs-and-reproducibility">9. Local outputs and reproducibility</h2>
+<p>Suggested <strong>target site-local output structure</strong>, subject to implementation status (these files are not all generated automatically by current workflows and must not be shared between centres):</p>
 <pre><code class="language-text">&lt;cohort_id&gt;/
 ├── source_manifest.tsv           # Source inventory, versions, permitted paths/checksums
 ├── mapping_log.tsv               # Source -&gt; MAR-40 transformations and decisions
-├── clinical_harmonized.csv       # Approved de-identified clinical metadata, if shareable
+├── clinical_harmonized.csv       # Locally retained harmonized clinical metadata
 ├── assay_manifest.tsv            # Available assays and processing parameters
 ├── qc_summary.tsv                # QC checks, results, exceptions
 ├── unresolved_issues.tsv         # Items requiring reviewer decisions
 └── run_manifest.txt              # Git commit, environment, execution parameters, date
 </code></pre>
-<p>A molecular-data object (e.g. <code>.rds</code> MAE) may be produced in an approved destination when supported by the cohort and workflow. This is the recommended cohort handoff structure; include only files supported by the cohort and permitted by institutional access requirements.</p>
+<p>A molecular-data object (e.g. <code>.rds</code> MAE) may be produced at the originating site when supported by the cohort and workflow. These outputs remain within the site’s approved environment; the tree above is a <strong>local organization convention</strong>, not an inter-site handoff.</p>
 <p>The implemented <a href="../visualization_workflow/">MAR-40 Snakemake visualization workflow</a> can generate standardized descriptive figures, cohort summaries, variable-availability and missingness reports, and supporting QC tables from harmonized sample-level metadata. These outputs support curation review but do not replace source-level validation, endpoint assessment, or scientific approval. The suggested handoff files above are not all automatically generated by that workflow.</p>
 <p>Capture the following run details: source file versions/checksums, approved execution location, Git commit, Pixi/other environment lockfile, workflow command, tool versions, mapping version, start date, curator and reviewer. Scripts should be rerunnable without hard-coded local machine paths; use paths/configuration described in <a href="../usage/">Usage</a>.</p>
 <h3 id="suggested-submission-review-checklist">Suggested submission review checklist</h3>
@@ -470,7 +469,7 @@
 <h2 id="10-handling-exceptions-and-sop-changes">10. Handling exceptions and SOP changes</h2>
 <p>When a source requires a deviation, document the affected cohort, reason, alternative procedure, scientific impact, decision owner and approval date. Reusable deviations should be proposed as a versioned SOP or harmonization-rule update via repository review. Retain prior mapping versions so existing outputs remain interpretable.</p>
 <h2 id="11-maintaining-cross-site-consistency">11. Maintaining cross-site consistency</h2>
-<p>The harmonization framework is shared across participating MAR-40 teams. Each site should use the current version of the <a href="../data_dictionary/">Data dictionary</a>, <a href="../data_sources/">Data sources</a>, <a href="../quality_control/">Quality control</a>, and <a href="../usage/">Usage</a> documentation when producing a cohort release.</p>
+<p>The reproducible harmonization pipeline and its generic documentation are shared across participating MAR-40 teams; <strong>the datasets and generated outputs are not</strong>. Each site should use the current version of the <a href="../data_dictionary/">Data dictionary</a>, <a href="../data_sources/">Data sources</a>, <a href="../quality_control/">Quality control</a>, and <a href="../usage/">Usage</a> documentation when processing its local cohorts.</p>
 <p>Changes to shared variable definitions, OncoTree classifications, treatment grouping, clinical endpoints, assay representations, QC criteria, or output formats must be recorded in version-controlled documentation and reviewed by the designated scientific/data leads before being applied across cohorts. Site-specific exceptions remain traceable in the mapping log and QC report.</p>
 <p>Changes affecting the interpretation of previously harmonized cohorts should trigger an assessment of whether existing outputs require regeneration. Preserve the source definitions, transformation rules, and previous output versions to support reproducibility.</p>
 <hr />
