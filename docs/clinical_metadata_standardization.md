@@ -17,7 +17,7 @@ Preserve source variable names, original definitions, transformation rules, and 
 | --- | --- | --- |
 | Patient and sample | `cohort`, `patientid`, `sampleid`, specimen relationships | Distinguish patient-, specimen-, sample-, and assay-level records |
 | Disease | Cancer type, histology, stage, metastatic status | Document classification standards; do not infer missing values |
-| Therapy | Treatment agents, drug targets, combinations, treatment line, exposure dates | Keep targets (e.g., PD-1, PD-L1, CTLA-4) distinct from regimens (e.g., IO+IO, IO+chemotherapy) |
+| Therapy | Treatment agents, drug targets, combinations, treatment line, exposure dates | Keep individual drug targets distinct from standardized treatment categories (e.g., PD-1/PD-L1, CTLA4, IO+combo, IO+chemo, and IO+targeted). Preserve original drug names, targets, and regimens. |
 | Sampling | Pre-, on-, and post-treatment sampling, specimen source and timepoint | Define timing relative to treatment and preserve longitudinal samples |
 | Response | RECIST or study-defined criteria, response category, assessment time | Preserve original response and document derived R/NR classifications |
 | Survival | OS/PFS time, event status, units, time origin, censoring | Validate endpoint definitions and event coding |
