@@ -41,7 +41,7 @@ Before running, prepare the following **local, untracked** inputs under `data/ex
 | `annot/` | `curation_tissue.csv` | Tissue harmonization |
 | `annot/` | `Gencode.v19.annotation.RData` | Gene annotations (`features_gene`) |
 
-The workflow **does not download these inputs automatically**. See [`data/examples/icb_hwang/README.md`](../data/examples/icb_hwang/README.md) for local input preparation. The `download/`, `annot/`, and generated `curation/` folders are created locally as needed, rather than being distributed as tracked data directories.
+The workflow **does not download these inputs automatically**. See [`Hwang example README`](https://github.com/bhklab/mar40-data-harmonization/blob/main/data/examples/icb_hwang/README.md) for local input preparation. The `download/`, `annot/`, and generated `curation/` folders are created locally as needed, rather than being distributed as tracked data directories.
 
 ## Processing steps
 

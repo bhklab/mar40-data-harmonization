@@ -11,7 +11,7 @@ This guide describes how to register MAR-40 cohorts and document their source, a
 
 ## 2. Registering a cohort
 
-Use [`config/cohort_registry_template.csv`](../config/cohort_registry_template.csv) as the starting template. Maintain the populated registry locally at the contributing site. Record one entry per cohort and source release, using stable identifiers. Do not combine patient, sample, and assay-profile counts.
+Use [`cohort_registry_template.csv`](https://github.com/bhklab/mar40-data-harmonization/blob/main/config/cohort_registry_template.csv) as the starting template. Maintain the populated registry locally at the contributing site. Record one entry per cohort and source release, using stable identifiers. Do not combine patient, sample, and assay-profile counts.
 
 Keep the registry focused on the following information:
 
