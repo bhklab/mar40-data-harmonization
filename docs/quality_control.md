@@ -5,7 +5,7 @@
 
 ## 1. Purpose and guiding principles
 
-This document establishes **consistent, traceable quality-control (QC) procedures** for MAR-40 cohort curation and harmonization. Participating sites apply the same validation concepts and reporting conventions while processing restricted datasets inside authorized environments. The framework is **variable- and analysis-oriented**; conversion to OMOP is not required.
+This document establishes consistent, traceable quality-control (QC) procedures for MAR-40 cohort curation and harmonization. Participating sites apply the same validation concepts and reporting conventions while processing restricted datasets inside authorized environments. 
 
 The goal is to distinguish three questions:
 
@@ -18,9 +18,9 @@ The goal is to distinguish three questions:
 - Preserve source records in approved storage; never overwrite original values during harmonization.
 - Do not convert `NA`, `Unknown`, or an absent assessment into `No`, `0`, non-response, or a censored event.
 - Do not resolve clinical or biological ambiguity by guessing. Record evidence and flag unresolved cases.
-- Assess QC at the **correct record grain** (cohort, patient, sample, treatment episode, response assessment, or assay).
-- Report counts **and denominators**. Distinguish samples from unique cohort-patients.
-- QC status describes the readiness of a **particular output for a declared purpose**, not a blanket judgment of cohort quality.
+- Assess QC at the correct record grain (cohort, patient, sample, treatment episode, response assessment, or assay).
+- Report counts and denominators. Distinguish samples from unique cohort-patients.
+- QC status describes the readiness of a particular output for a declared purpose, not a blanket judgment of cohort quality.
 - Keep all clinical and molecular data, QC reports, issue logs, and site-specific outputs within each centre’s approved environment. Share only version-controlled pipelines, documentation, generic configurations, and synthetic examples.
 
 ## 2. QC stages and responsibilities
@@ -114,7 +114,7 @@ Unrecognized values must be flagged, not silently discarded or reclassified. Con
 **Two distinct metrics must be reported:**
 
 - **Metadata availability:** A cohort has OS/PFS metadata if at least one patient has a nonmissing duration **or** event field. This is the rule used in the existing clinical-availability heatmap.
-- **Record-level endpoint completeness:** A patient/episode has complete OS/PFS fields only when a valid duration **and** its corresponding verified event indicator are present. **Analysis readiness requires additional checks** for endpoint meaning, origin, and suitability of the analysis population.
+- **Record-level endpoint completeness:** A patient/episode has complete OS/PFS fields only when a valid duration and its corresponding verified event indicator are present. Analysis readiness requires additional checks for endpoint meaning, origin, and suitability of the analysis population.
 
 Avoid treating a cohort's observed median time as Kaplan–Meier median survival or median follow-up without the relevant statistical method.
 
@@ -131,13 +131,13 @@ Avoid treating a cohort's observed median time as Kaplan–Meier median survival
 | MOL-07 | Mutation/CNA representations | Variant type, reference build, caller/filter versions, CNA representation and binary-call rules traceable | Review |
 | MOL-08 | SE/MAE validation where used | `assay` dimensions align with `rowData`/`colData`; `sampleMap` maps assays to correct cohort-patients | Error / Review |
 
-**GENCODE policy:** For applicable published processed datasets, GENCODE **v19** is the historical MAR-40 harmonization reference; **do not assign v19 when the true source annotation is unverified**. For available raw datasets that are reprocessed using MAR-40 standardized pipelines, prefer **GENCODE v40** with its compatible reference genome. Where a publication/provider specifies another release, retain the documented source version. Track the source release, genome build, pipeline, and any conversion or feature remapping. Different gene annotations or expression scales are not automatically comparable.
+**GENCODE policy:** For applicable published processed datasets, GENCODE v19 is the historical MAR-40 harmonization reference; do not assign v19 when the true source annotation is unverified. For available raw datasets that are reprocessed using MAR-40 standardized pipelines, prefer GENCODE v40 with its compatible reference genome. Where a publication/provider specifies another release, retain the documented source version. Track the source release, genome build, pipeline, and any conversion or feature remapping. Different gene annotations or expression scales are not automatically comparable.
 
 For microarrays, retain the source platform, normalization, probe mapping and annotation release; do not describe normalized microarray signals as TPM. Clinical-only cohorts do not need an artificial assay or MAE object.
 
 ## 7. Mapping quality and cross-cohort comparability
 
-The dictionary uses **`Direct`**, **`Conditional`**, **`Needs review`**, and **`Unmapped`** as mapping statuses. A status describes a **mapping decision**; it is not the same as a QC severity or a cohort disposition.
+The dictionary uses **`Direct`**, **`Conditional`**, **`Needs review`**, and **`Unmapped`** as mapping statuses. A status describes a mapping decision; it is not the same as a QC severity or a cohort disposition.
 
 | Rule ID | Check | Expected outcome | Default severity |
 |---|---|---|---|
@@ -148,11 +148,11 @@ The dictionary uses **`Direct`**, **`Conditional`**, **`Needs review`**, and **`
 | MAP-05 | Cohort comparability | Relevant endpoint definition, treatment context, assay scale, genome build and sampling design assessed for each analysis | Review |
 | MAP-06 | Rule consistency | Common transformations have identical versions and semantics across contributing sites | Review |
 
-Cross-cohort comparability should be evaluated for **the intended scientific use case**. A variable can be syntactically standardized but remain biologically or clinically incomparable; the issue must be visible to analysts.
+Cross-cohort comparability should be evaluated for the intended scientific use case. A variable can be syntactically standardized but remain biologically or clinically incomparable; the issue must be visible to analysts.
 
 ## 8. Local QC records and reproducibility
 
-Each site should retain a QC summary, mapping decisions, unresolved issues, and a run manifest in its approved environment. Names and file formats may vary by workflow; these are **local records**, not inter-site deliverables. Current workflows do not necessarily generate all of these automatically.
+Each site should retain a QC summary, mapping decisions, unresolved issues, and a run manifest in its approved environment. Names and file formats may vary by workflow; these are local records, not inter-site deliverables. Current workflows do not necessarily generate all of these automatically.
 
 A concise QC summary should record the `cohort`, `rule_id`, record level, number checked (`n_checked`), number flagged (`n_flagged`), severity, check status, and a short explanation. Record counts with their denominators. Keep issue-level details in a separate local log, with the responsible reviewer and resolution status.
 
