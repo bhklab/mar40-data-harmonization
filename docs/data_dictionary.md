@@ -63,7 +63,7 @@ Use the same MAR-40 category labels across documentation and workflows:
 
 Preserve source regimen, drug names, and individual drug targets. If a combination fits more than one category, use an agreed, documented precedence or multi-label rule; do not assign categories based on drug-name text matching alone. Do not assume these categories cover every source regimen.
 
-### Binary response (`response`)
+### Binary response 
 
 Keep `recist` and `response` separate. For R/NR, use the [`Get_Response()`](https://github.com/BHKLAB-DataProcessing/ICB_Common/blob/9d3297b69d182e459a25596971670020473a63a5/code/Get_Response.R) as the reference rule: CR/PR → `R`; PD → `NR`; SD is assessed using six-month PFS criteria. When RECIST is missing, use available source response information, then PFS as specified by the function; otherwise leave `NA`. **Verify PFS time units, event coding, and the function's exact version before applying it.** This binary classification is not identical to RECIST objective response.
 
