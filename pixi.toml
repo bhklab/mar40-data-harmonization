@@ -1,6 +1,6 @@
 [workspace]
 name = "mar-40-data-harmonization-and-standardization"
-authors = ["Farnoosh Abbas Aghababazadeh <bhklab.farnooshabbasaghababazadeh@gmail.com>"]
+authors = ["Farnoosh Abbas Aghababazadeh <farnoosh.abbasaghababazadeh@uhn.ca>"]
 description = "Reproducible Snakemake workflows and environment for MAR-40 data harmonization and standardization."
 license = "MIT"
 channels = ["conda-forge", "bioconda"]
