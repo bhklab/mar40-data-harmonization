@@ -1,7 +1,6 @@
-
 # MAR-40 Data Curation and Harmonization SOP
 
-**Version:** 1.0  
+**Version:** 1.1  
 **Scope:** Participating MAR-40 teams curating clinical and molecular immuno-oncology cohorts  
 **Document Owner:** Farnoosh Abbas Aghababazadeh
 
@@ -9,7 +8,7 @@
 
 Establish a transparent, reproducible procedure for acquiring, curating, harmonizing, validating, and documenting clinical and molecular data contributed to MAR-40. Apply common data definitions across institutions while retaining the meaning and provenance of the original source records.
 
-At the end of curation, each cohort should have, **where the source data permit**:
+The **target handoff** for each curated cohort includes the following, **where source availability and access permissions permit**. These are expected deliverables, not a claim that all cohorts or workflows currently produce them:
 
 - A versioned source inventory and provenance record.
 - Harmonized patient- and/or sample-level clinical metadata with documented identifiers.
@@ -141,7 +140,7 @@ MAR-40 harmonizes relevant clinical metadata using selected concepts from **mCOD
 
 ### 6.1 Inventory available assay data
 
-The curation workflow covers processed RNA-seq counts/TPM, microarray expression, RNA-seq FASTQ, SNV mutation files, and CNA segment or matrix data. For each assay record the originating platform, sample IDs, reference genome, gene annotation, pipeline/tool versions, normalization, filtering, and quality metrics where available.
+The curation framework considers processed RNA-seq counts/TPM, microarray expression, RNA-seq FASTQ, SNV/indel mutation files, and CNA segment or matrix data. The availability and processing status of these inputs vary by cohort. For each assay record the originating platform, sample IDs, reference genome, gene annotation, pipeline/tool versions, normalization, filtering, and quality metrics where available.
 
 ### 6.2 RNA expression
 
@@ -170,7 +169,7 @@ Established gene, drug, and tumor annotation resources should be used consistent
 
 ### 6.5 Molecular harmonization and reference implementations
 
-For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see [Molecular Data Standardization](molecular_data_standardization.md). **Snakemake is used for standardization/harmonization; Nextflow is planned for downstream MAR-40 analyses.** The BHK Lab [AnnotationGx](https://github.com/bhklab/AnnotationGx) and [ICB_Common](https://github.com/BHKLAB-DataProcessing/ICB_Common) repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.
+For detailed RNA expression scale/annotation handling, DNA SNV/CNA metadata, duplicate checks, and assay-specific QC, see [Molecular Data Standardization](molecular_data_standardization.md). **Snakemake currently supports a locally tested Hwang clinical/RNA example and a cohort-visualization workflow. Broader clinical and RNA/DNA standardization workflows are in progress; Nextflow is planned for downstream distributed analyses.** The BHK Lab [AnnotationGx](https://github.com/bhklab/AnnotationGx) and [ICB_Common](https://github.com/BHKLAB-DataProcessing/ICB_Common) repositories can guide annotation and ICB processing; adopted functions and reference versions must be explicitly documented and pinned. Their inclusion here does not imply full integration or validation in MAR-40.
 
 ## 7. Build harmonized objects and link clinical/molecular data
 
@@ -182,7 +181,7 @@ For R/Bioconductor workflows, supported integration objects include:
 
 **Minimum structural checks:** `assay()` feature/sample axes match `rowData()` and `colData()`; each assay's sample IDs can be traced to the relevant patient; and `sampleMap()` relationships are checked rather than assumed. Maintain clear provenance when inputs differ by source, preprocessing or assay type.
 
-MAE should be considered a **target integration representation**, not a requirement to fabricate molecular assays for a clinical-only cohort. The exact MAR-40 output contract and filenames should be defined in [Data dictionary](data_dictionary.md) and [Usage](usage.md).
+MAE is an **optional integration representation** when supported by the data and workflow, not a requirement for clinical-only cohorts. The exact MAR-40 output contract and filenames should be defined in [Data dictionary](data_dictionary.md) and [Usage](usage.md).
 
 ## 8. Quality control and release gates
 
@@ -215,17 +214,17 @@ The [Snakemake cohort visualization workflow](visualization_workflow.md) provide
 
 ## 9. Outputs, reproducibility, and handoff
 
-Suggested cohort handoff contents, subject to institutional permissions:
+Suggested **target** cohort handoff contents, subject to institutional permissions and implementation status (these files are not all generated automatically by current workflows):
 
 ```text
 <cohort_id>/
-├── source_manifest.tsv           # Source inventory, versions, permitted paths/checksums
-├── mapping_log.tsv               # Source -> MAR-40 transformations and decisions
-├── clinical_harmonized.csv       # Approved de-identified clinical metadata, if shareable
-├── assay_manifest.tsv            # Available assays and processing parameters
-├── qc_summary.tsv                # QC checks, results, exceptions
-├── unresolved_issues.tsv         # Items requiring reviewer decisions
-└── run_manifest.txt              # Git commit, environment, execution parameters, date
+├── source_manifest.tsv           # Source inventory, versions, permitted paths/checksums
+├── mapping_log.tsv               # Source -> MAR-40 transformations and decisions
+├── clinical_harmonized.csv       # Approved de-identified clinical metadata, if shareable
+├── assay_manifest.tsv            # Available assays and processing parameters
+├── qc_summary.tsv                # QC checks, results, exceptions
+├── unresolved_issues.tsv         # Items requiring reviewer decisions
+└── run_manifest.txt              # Git commit, environment, execution parameters, date
 ```
 
 A molecular-data object (e.g. `.rds` MAE) may be produced in an approved destination when supported by the cohort and workflow. This is the recommended cohort handoff structure; include only files supported by the cohort and permitted by institutional access requirements.
@@ -257,10 +256,10 @@ Changes to shared variable definitions, OncoTree classifications, treatment grou
 
 Changes affecting the interpretation of previously harmonized cohorts should trigger an assessment of whether existing outputs require regeneration. Preserve the source definitions, transformation rules, and previous output versions to support reproducibility.
 
-**---**
+---
 
-### Document history
+## Document history
 
 | Version | Date | Status | Summary |
 | --- | --- | --- | --- |
-| 1.0 | November 20, 2026 | Active | MAR-40 cross-site data curation and harmonization SOP for UCL, McGill University, and UHN; includes source provenance, clinical and molecular harmonization, QC, and reproducibility procedures. |
+| 1.0 | November 20, 2026 | Superseded | MAR-40 cross-site data curation and harmonization SOP for UCL, McGill University, and UHN; includes source provenance, clinical and molecular harmonization, QC, and reproducibility procedures. |
