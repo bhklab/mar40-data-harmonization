@@ -71,7 +71,7 @@
         <ul>
     <li class="toctree-l3"><a class="reference internal" href="#treatment-categories">Treatment categories</a>
     </li>
-    <li class="toctree-l3"><a class="reference internal" href="#binary-response-response">Binary response (response)</a>
+    <li class="toctree-l3"><a class="reference internal" href="#binary-response">Binary response</a>
     </li>
     <li class="toctree-l3"><a class="reference internal" href="#survival">Survival</a>
     </li>
@@ -307,7 +307,7 @@
 </tbody>
 </table>
 <p>Preserve source regimen, drug names, and individual drug targets. If a combination fits more than one category, use an agreed, documented precedence or multi-label rule; do not assign categories based on drug-name text matching alone. Do not assume these categories cover every source regimen.</p>
-<h3 id="binary-response-response">Binary response (<code>response</code>)</h3>
+<h3 id="binary-response">Binary response</h3>
 <p>Keep <code>recist</code> and <code>response</code> separate. For R/NR, use the <a href="https://github.com/BHKLAB-DataProcessing/ICB_Common/blob/9d3297b69d182e459a25596971670020473a63a5/code/Get_Response.R"><code>Get_Response()</code></a> as the reference rule: CR/PR → <code>R</code>; PD → <code>NR</code>; SD is assessed using six-month PFS criteria. When RECIST is missing, use available source response information, then PFS as specified by the function; otherwise leave <code>NA</code>. <strong>Verify PFS time units, event coding, and the function's exact version before applying it.</strong> This binary classification is not identical to RECIST objective response.</p>
 <h3 id="survival">Survival</h3>
 <p>Use months for standardized OS/PFS durations. Verify original units, start time, event definition, and censoring convention. An outcome is analysis-ready only when its time/event pair and endpoint definition are valid; merely having a nonmissing field is not sufficient.</p>
